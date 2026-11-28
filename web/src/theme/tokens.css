@@ -1,136 +1,110 @@
-/* Design tokens. Light is the default; dark follows the system unless the
-   viewer chooses a theme explicitly (data-theme on <html>). */
+/* Design tokens. Light is the default; dark (dark.css) follows the system
+   unless the viewer chooses a theme explicitly (data-theme on <html>).
+
+   The scale is deliberately small: one type ramp, a 4px spacing grid and
+   three radii, so cards, rows, panels and the toolbar all line up. */
 :root {
   color-scheme: light;
-  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
 
-  --surface-app: #f4f4f2;
-  --surface-panel: #fbfbfa;
+  /* Typography. Inter where it is installed, otherwise the platform UI face.
+     Reports embed no fonts (CSP font-src 'none'). */
+  --font-sans: "Inter", "Inter Variable", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 14px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --leading-tight: 1.3;
+  --leading-normal: 1.45;
+  --tracking-tight: -0.006em;
+
+  /* Spacing (4px grid). */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Component metrics. */
+  --row-height: 28px;
+  --row-height-compact: 24px;
+  --card-header-height: 32px;
+  --panel-padding: 16px;
+  --toolbar-height: 40px;
+  --toolbar-button: 28px;
+  --icon-tile: 24px;
+
+  /* Radii. */
+  --radius-xs: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-group: 10px;
+  --radius-toolbar: 12px;
+
+  /* Light palette: white surfaces, near-black text, hairline borders. */
+  --surface-app: #ffffff;
+  --surface-panel: #ffffff;
+  --surface-canvas: #ffffff;
+  --surface-card: #f6f6f6;
   --surface-raised: #ffffff;
-  --surface-sunken: #ececea;
-  --surface-hover: #f0f0ee;
-  --surface-selected: #e8eefb;
-  --border-subtle: #e2e2df;
-  --border-strong: #cfcfcb;
-  --text-primary: #1d1d1f;
-  --text-secondary: #5c5c61;
-  --text-tertiary: #86868b;
-  --accent: #2f6fdb;
-  --focus-ring: #2f6fdb;
+  --surface-sunken: #f2f2f2;
+  --surface-hover: #f2f2f2;
+  --surface-selected: #ececec;
+  --surface-inverse: #171717;
+  --text-inverse: #ffffff;
+  --border-subtle: #ebebeb;
+  --border-strong: #dcdcdc;
+  --divider: #efefef;
+  --grid-dot: #e3e3e3;
+  --text-primary: #171717;
+  --text-secondary: #5f5f5f;
+  --text-tertiary: #9b9b9b;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-text: #2563eb;
+  --focus-ring: #2563eb;
+  --success: #16a34a;
+  --success-soft: rgba(22, 163, 74, 0.12);
+  --badge-bg: #efefef;
+  --badge-text: #6b6b6b;
 
-  --group-account: rgba(0, 0, 0, 0.015);
-  --group-region: rgba(0, 0, 0, 0.02);
-  --group-vpc: rgba(47, 111, 219, 0.035);
-  --group-subnet-public: rgba(37, 140, 103, 0.05);
-  --group-subnet-private: rgba(0, 0, 0, 0.03);
-  --group-services: rgba(120, 88, 200, 0.04);
-  --group-unresolved: rgba(0, 0, 0, 0.02);
+  /* Groups stay monochrome; kind and classification are carried by badges. */
+  --group-account: var(--surface-canvas);
+  --group-region: var(--surface-card);
+  --group-vpc: var(--surface-card);
+  --group-subnet-public: var(--surface-card);
+  --group-subnet-private: var(--surface-card);
+  --group-services: var(--surface-card);
+  --group-unresolved: var(--surface-canvas);
 
-  --edge: #b3b3b0;
-  --edge-strong: #6e6e73;
-  --edge-trace: #2f6fdb;
+  --edge: #c9c9c9;
+  --edge-strong: #8a8a8a;
+  --edge-trace: #2563eb;
 
-  --change-create: #1f8a5b;
-  --change-create-bg: #e6f4ec;
-  --change-update: #a86400;
-  --change-update-bg: #fbf0dc;
+  --change-create: #15803d;
+  --change-create-bg: #e8f6ed;
+  --change-update: #a15c00;
+  --change-update-bg: #fbf1df;
   --change-delete: #c2352b;
-  --change-delete-bg: #fbe7e5;
+  --change-delete-bg: #fbe9e7;
   --change-replace: #7a4fd0;
-  --change-replace-bg: #efe8fb;
-  --change-read: #2a6fa8;
-  --change-read-bg: #e4eff8;
+  --change-replace-bg: #f0eafb;
+  --change-read: #2563eb;
+  --change-read-bg: #e8effd;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 1px rgba(0, 0, 0, 0.03);
-  --shadow-selected: 0 0 0 2px var(--accent), 0 6px 18px rgba(47, 111, 219, 0.18);
-  --radius-card: 10px;
-  --radius-group: 14px;
-  --radius-control: 8px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-row: 0 1px 1.5px rgba(0, 0, 0, 0.05);
+  --shadow-toolbar: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 20px rgba(0, 0, 0, 0.06);
+  --shadow-selected: 0 0 0 1px var(--accent), 0 0 0 4px rgba(37, 99, 235, 0.12);
 
   --motion-fast: 140ms;
   --motion-medium: 260ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --surface-app: #161617;
-    --surface-panel: #1c1c1e;
-    --surface-raised: #242426;
-    --surface-sunken: #121213;
-    --surface-hover: #2a2a2d;
-    --surface-selected: #1e2a40;
-    --border-subtle: #2e2e31;
-    --border-strong: #3d3d41;
-    --text-primary: #f2f2f4;
-    --text-secondary: #a8a8ae;
-    --text-tertiary: #7c7c82;
-    --accent: #6d9cf0;
-    --focus-ring: #6d9cf0;
-    --group-account: rgba(255, 255, 255, 0.012);
-    --group-region: rgba(255, 255, 255, 0.018);
-    --group-vpc: rgba(109, 156, 240, 0.05);
-    --group-subnet-public: rgba(80, 190, 140, 0.06);
-    --group-subnet-private: rgba(255, 255, 255, 0.025);
-    --group-services: rgba(160, 130, 230, 0.06);
-    --group-unresolved: rgba(255, 255, 255, 0.02);
-    --edge: #4a4a4f;
-    --edge-strong: #9a9aa0;
-    --edge-trace: #6d9cf0;
-    --change-create: #4cc38a;
-    --change-create-bg: #15301f;
-    --change-update: #e0a33a;
-    --change-update-bg: #33270f;
-    --change-delete: #f0766b;
-    --change-delete-bg: #3a1a17;
-    --change-replace: #a98bf0;
-    --change-replace-bg: #2a2140;
-    --change-read: #68a8e0;
-    --change-read-bg: #142636;
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-selected: 0 0 0 2px var(--accent), 0 6px 18px rgba(0, 0, 0, 0.45);
-  }
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --surface-app: #161617;
-  --surface-panel: #1c1c1e;
-  --surface-raised: #242426;
-  --surface-sunken: #121213;
-  --surface-hover: #2a2a2d;
-  --surface-selected: #1e2a40;
-  --border-subtle: #2e2e31;
-  --border-strong: #3d3d41;
-  --text-primary: #f2f2f4;
-  --text-secondary: #a8a8ae;
-  --text-tertiary: #7c7c82;
-  --accent: #6d9cf0;
-  --focus-ring: #6d9cf0;
-  --group-account: rgba(255, 255, 255, 0.012);
-  --group-region: rgba(255, 255, 255, 0.018);
-  --group-vpc: rgba(109, 156, 240, 0.05);
-  --group-subnet-public: rgba(80, 190, 140, 0.06);
-  --group-subnet-private: rgba(255, 255, 255, 0.025);
-  --group-services: rgba(160, 130, 230, 0.06);
-  --group-unresolved: rgba(255, 255, 255, 0.02);
-  --edge: #4a4a4f;
-  --edge-strong: #9a9aa0;
-  --edge-trace: #6d9cf0;
-  --change-create: #4cc38a;
-  --change-create-bg: #15301f;
-  --change-update: #e0a33a;
-  --change-update-bg: #33270f;
-  --change-delete: #f0766b;
-  --change-delete-bg: #3a1a17;
-  --change-replace: #a98bf0;
-  --change-replace-bg: #2a2140;
-  --change-read: #68a8e0;
-  --change-read-bg: #142636;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-selected: 0 0 0 2px var(--accent), 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
 .motion-reduced,

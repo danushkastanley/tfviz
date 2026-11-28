@@ -1,19 +1,17 @@
 .inspector {
   grid-area: inspector;
   min-height: 0;
-  padding: 16px 18px 24px;
+  padding: var(--panel-padding) var(--panel-padding) var(--space-6);
   overflow: auto;
   background: var(--surface-panel);
   border-left: 1px solid var(--border-subtle);
 }
 
 .inspector h3 {
-  margin: 20px 0 8px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-primary);
 }
 
 .inspector-placeholder {
@@ -27,46 +25,55 @@
 }
 
 .inspector-hint {
-  margin: -4px 0 8px;
-  font-size: 12px;
+  margin: -6px 0 var(--space-3);
+  font-size: var(--text-sm);
 }
 
 .inspector-header {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: center;
 }
 
 .inspector-header h2 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
   word-break: break-word;
 }
 
 .inspector-header__icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: var(--surface-sunken);
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-sizing: border-box;
+  background: var(--surface-card);
   color: var(--text-secondary);
 }
 
 .inspector-header__type {
   margin: 2px 0 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--text-tertiary);
 }
 
+/* Status box, like the "Ready and running" card in the reference. */
 .inspector-change {
-  margin-top: 14px;
+  margin-top: var(--space-4);
+  padding: 10px var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  font-size: var(--text-sm);
 }
 
 .inspector-change p {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--text-secondary);
 }
 
@@ -82,14 +89,17 @@
 
 .field-row {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
-  gap: 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border-subtle);
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: var(--space-3);
+  min-height: var(--row-height-compact);
+  padding: 3px 0;
+  box-sizing: border-box;
+  font-size: var(--text-sm);
+  line-height: 18px;
 }
 
 .field-row dt {
-  color: var(--text-secondary);
+  color: var(--text-tertiary);
 }
 
 .field-row dd {
@@ -133,7 +143,7 @@
 .field-note {
   margin-left: 6px;
   color: var(--change-delete);
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 
 .copy-row {
@@ -153,9 +163,9 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .link-button {
@@ -172,8 +182,9 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border-subtle);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: var(--text-sm);
 }
 
 .relationship-item__type {
@@ -184,7 +195,7 @@
 .relationship-item__evidence,
 .relationship-item__presence {
   color: var(--text-tertiary);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .relationship-item__target {
@@ -201,6 +212,10 @@
 }
 
 .inspector-header__icon .resource-icon {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+}
+
+.inspector-change:empty {
+  display: none;
 }

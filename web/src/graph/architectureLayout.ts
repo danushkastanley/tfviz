@@ -2,11 +2,11 @@ import type { Group, Resource } from "../report/schema.gen";
 import type { ReportIndex } from "../report/view";
 import type { CanvasModel } from "./canvasModel";
 
-export const CARD = { width: 232, height: 64 } as const;
-export const PROXY = { width: 232, height: 30 } as const;
-export const HEADER = 40;
-export const COLLAPSED = { width: 264, height: 76 } as const;
-const PAD = 16;
+export const CARD = { width: 232, height: 48 } as const;
+export const PROXY = { width: 232, height: 28 } as const;
+export const HEADER = 32;
+export const COLLAPSED = { width: 264, height: 72 } as const;
+const PAD = 12;
 const GAP = 12;
 const SECTION_GAP = 28;
 const TOP_GAP = 48;

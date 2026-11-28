@@ -1,0 +1,94 @@
+/* Dark palette: near-black surfaces, muted grey text, blue for what is active. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-app: #141414;
+    --surface-panel: #161616;
+    --surface-canvas: #161616;
+    --surface-card: #1b1b1b;
+    --surface-raised: #212121;
+    --surface-sunken: #111111;
+    --surface-hover: #242424;
+    --surface-selected: #262626;
+    --surface-inverse: #f5f5f5;
+    --text-inverse: #141414;
+    --border-subtle: #262626;
+    --border-strong: #333333;
+    --divider: #2a2a2a;
+    --grid-dot: #2b2b2b;
+    --text-primary: #ececec;
+    --text-secondary: #a3a3a3;
+    --text-tertiary: #6f6f6f;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+    --accent-text: #6ea2f8;
+    --focus-ring: #3b82f6;
+    --success: #22c55e;
+    --success-soft: rgba(34, 197, 94, 0.16);
+    --badge-bg: #2a2a2a;
+    --badge-text: #a3a3a3;
+    --edge: #3d3d3d;
+    --edge-strong: #8a8a8a;
+    --edge-trace: #3b82f6;
+    --change-create: #4ade80;
+    --change-create-bg: rgba(34, 197, 94, 0.14);
+    --change-update: #f5b44a;
+    --change-update-bg: rgba(245, 158, 11, 0.14);
+    --change-delete: #f87171;
+    --change-delete-bg: rgba(239, 68, 68, 0.14);
+    --change-replace: #b49af5;
+    --change-replace-bg: rgba(139, 92, 246, 0.16);
+    --change-read: #6ea2f8;
+    --change-read-bg: rgba(59, 130, 246, 0.14);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-row: none;
+    --shadow-toolbar: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-selected: 0 0 0 1px var(--accent), 0 0 18px rgba(59, 130, 246, 0.28);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-app: #141414;
+  --surface-panel: #161616;
+  --surface-canvas: #161616;
+  --surface-card: #1b1b1b;
+  --surface-raised: #212121;
+  --surface-sunken: #111111;
+  --surface-hover: #242424;
+  --surface-selected: #262626;
+  --surface-inverse: #f5f5f5;
+  --text-inverse: #141414;
+  --border-subtle: #262626;
+  --border-strong: #333333;
+  --divider: #2a2a2a;
+  --grid-dot: #2b2b2b;
+  --text-primary: #ececec;
+  --text-secondary: #a3a3a3;
+  --text-tertiary: #6f6f6f;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-text: #6ea2f8;
+  --focus-ring: #3b82f6;
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.16);
+  --badge-bg: #2a2a2a;
+  --badge-text: #a3a3a3;
+  --edge: #3d3d3d;
+  --edge-strong: #8a8a8a;
+  --edge-trace: #3b82f6;
+  --change-create: #4ade80;
+  --change-create-bg: rgba(34, 197, 94, 0.14);
+  --change-update: #f5b44a;
+  --change-update-bg: rgba(245, 158, 11, 0.14);
+  --change-delete: #f87171;
+  --change-delete-bg: rgba(239, 68, 68, 0.14);
+  --change-replace: #b49af5;
+  --change-replace-bg: rgba(139, 92, 246, 0.16);
+  --change-read: #6ea2f8;
+  --change-read-bg: rgba(59, 130, 246, 0.14);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-row: none;
+  --shadow-toolbar: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-selected: 0 0 0 1px var(--accent), 0 0 18px rgba(59, 130, 246, 0.28);
+}

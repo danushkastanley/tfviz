@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Background, Controls, Panel, ReactFlow, useReactFlow, type NodeMouseHandler } from "@xyflow/react";
+import { Background, Panel, ReactFlow, useReactFlow, type NodeMouseHandler } from "@xyflow/react";
 import type { ReportIndex } from "../report/view";
 import type { CanvasEdge, CanvasLayout, CanvasNode } from "./layout";
 import { ResourceNode } from "./ResourceNode";
@@ -8,6 +8,8 @@ import { ProxyNode } from "./ProxyNode";
 import { TraceEdge } from "./TraceEdge";
 import { canvasIdsFor } from "./selection";
 import { CanvasActionsContext, useCanvasState } from "./canvasState";
+import { CanvasToolbar, type PointerMode } from "./CanvasToolbar";
+import { EdgeMarkers } from "./TraceEdge";
 
 const nodeTypes = { resource: ResourceNode, group: GroupNode, proxy: ProxyNode };
 const edgeTypes = { trace: TraceEdge };
@@ -34,6 +36,7 @@ export function Canvas({ index, layout, layoutKey, focusRequest, reducedMotion, 
   const flow = useReactFlow<CanvasNode, CanvasEdge>();
   const { tracedEdges } = useCanvasState();
   const [focusedGroup, setFocusedGroup] = useState<string>();
+  const [mode, setMode] = useState<PointerMode>("select");
   const duration = reducedMotion ? 0 : 350;
 
   const dense = layout.edges.length > DENSE_EDGE_LIMIT;
@@ -71,6 +74,7 @@ export function Canvas({ index, layout, layoutKey, focusRequest, reducedMotion, 
   };
 
   const handleNodeClick: NodeMouseHandler<CanvasNode> = (_, node) => {
+    if (mode === "hand") return;
     const item = node.data.item;
     onSelect(item.kind === "group" ? item.group.resource : item.resource.id);
   };
@@ -80,6 +84,7 @@ export function Canvas({ index, layout, layoutKey, focusRequest, reducedMotion, 
       {/* Remounting per layout key lets React Flow fit the new layout once measured. */}
       <ReactFlow
         key={layoutKey}
+        className={mode === "hand" ? "is-hand-mode" : undefined}
         fitView
         fitViewOptions={{ padding: 0.05 }}
         nodes={layout.nodes}
@@ -98,14 +103,15 @@ export function Canvas({ index, layout, layoutKey, focusRequest, reducedMotion, 
         proOptions={{ hideAttribution: true }}
         aria-label="Infrastructure diagram"
       >
-        <Background gap={24} size={1} />
+        <Background gap={16} size={1.2} />
+        <EdgeMarkers />
         {focusedGroup && <Breadcrumbs index={index} groupId={focusedGroup} onShowAll={showAll} />}
         {dense && (
           <Panel position="top-left" className="canvas-note">
             {layout.edges.length.toLocaleString("en-GB")} relationships are hidden at this size. Select a resource to trace its relationships.
           </Panel>
         )}
-        <Controls showInteractive={false} position="bottom-right" />
+        <CanvasToolbar mode={mode} onModeChange={setMode} onFit={showAll} duration={duration} />
       </ReactFlow>
     </CanvasActionsContext.Provider>
   );
