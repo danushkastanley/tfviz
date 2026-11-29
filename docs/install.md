@@ -7,7 +7,7 @@ tfviz is one binary with the interface built in. End users need no Node.js, no s
 Releases provide binaries for macOS and Linux, on arm64 and amd64. Each release includes a SHA-256 checksum file, an SBOM for each archive, and GitHub build provenance.
 
 ```bash
-VERSION=0.1.0-alpha.1             # choose and pin a version
+VERSION=0.1.0                     # choose and pin a version
 OS=darwin ARCH=arm64              # or linux / amd64
 base=https://github.com/danushkastanley/tfviz/releases/download/v${VERSION}
 curl -fsSLO "${base}/tfviz_${VERSION}_${OS}_${ARCH}.tar.gz"
