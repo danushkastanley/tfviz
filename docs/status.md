@@ -36,7 +36,7 @@ Since M4: official AWS icons through a user-supplied pack (`--icons`, [ADR 0002]
 
 ## Performance (plan §19)
 
-Budgets are enforced in tests. Go parsing and projection for 500 resources must take under 2 s (`internal/report/build/perf_test.go`). First useful view in the browser must take under 3 s for 500 resources and under 6 s for 2,000 resources (`web/e2e/report.spec.ts`). On 29 Nov 2026, Chromium in CI-class hardware measured 311 ms for 500 resources and 474 ms for 2,000; both reports open with groups collapsed. Firefox and WebKit run the same tests in CI.
+Budgets are enforced in tests. Go parsing and projection for 500 resources must take under 2 s (`internal/report/build/perf_test.go`). First useful view in the browser must take under 3 s for 500 resources and under 6 s for 2,000 resources (`web/e2e/report.spec.ts`). On 29 Nov 2026, after the canvas restyle (#27), headless Chromium measured 188 ms for 500 resources and 435 ms for 2,000; both reports open with groups collapsed. Firefox and WebKit run the same tests in CI.
 
 ## Needs a maintainer or external people
 
