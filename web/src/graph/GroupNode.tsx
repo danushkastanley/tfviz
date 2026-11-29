@@ -47,11 +47,13 @@ export function GroupNode({ data }: NodeProps<CanvasNode>) {
             actions.toggleGroup(group.id);
           }}
         >
-          <span aria-hidden="true">{collapsed ? "▸" : "▾"}</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
-        {/* Subnets carry a public/private pill instead, leaving room for the name. */}
-        {group.kind !== "subnet" && <span className="group-node__kind">{KIND_LABEL[group.kind] ?? group.kind}</span>}
         <span className="group-node__label">{group.label}</span>
+        {/* Subnets carry a public/private badge instead, leaving room for the name. */}
+        {group.kind !== "subnet" && <span className="group-node__kind">{KIND_LABEL[group.kind] ?? group.kind}</span>}
         {group.classification && group.classification !== "unknown" && (
           <span className="group-node__classification">{group.classification}</span>
         )}
