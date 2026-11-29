@@ -27,4 +27,4 @@ Release archives come with SHA-256 checksums, SBOMs and GitHub build provenance.
 
 ## Supported versions
 
-tfviz is pre-alpha. Fixes land on `main` only until the first tagged release.
+tfviz is in early 0.x releases. Security fixes go into the latest release only; upgrade to receive them.

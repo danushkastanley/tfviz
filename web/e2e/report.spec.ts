@@ -2,6 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { REPORTS, fileUrl } from "./paths";
 import { HOSTILE_TEXT } from "./syntheticPlan";
 
+/** First useful view for 2,000 resources, with headroom for slower CI runners. */
+const XLARGE_BUDGET_MS = 6000;
+
 interface Watch {
   problems: string[];
   requests: string[];
@@ -101,6 +104,22 @@ test("a 500-resource report opens collapsed, useful and within budget", async ({
   await expect(page.getByRole("complementary", { name: /Inspector: lb-0/ })).toBeVisible();
   await expect.poll(() => page.locator(".react-flow__edge").count()).toBeGreaterThan(0);
   expectCleanAndOffline(watch, REPORTS.large);
+});
+
+// Plan §19: at 2,000 resources the default view relies on collapsed groups and
+// filtering rather than drawing every card. The budget is looser than at 500.
+test("a 2,000-resource report opens collapsed and within budget", async ({ page }, info) => {
+  const started = Date.now();
+  const watch = await open(page, REPORTS.xlarge);
+  const firstView = Date.now() - started;
+  const layoutMs = Number(await page.evaluate(() => document.documentElement.dataset.layoutMs));
+  info.annotations.push({ type: "first-useful-view-ms", description: String(firstView) });
+  info.annotations.push({ type: "layout-ms", description: String(layoutMs) });
+  console.log(`[${info.project.name}] 2000 resources: first useful view ${firstView} ms, layout ${layoutMs} ms`);
+  expect(firstView).toBeLessThan(XLARGE_BUDGET_MS);
+  await expect(page.getByText(/\d+ resources · \d+ changing/).first()).toBeVisible();
+  expect(await page.locator(".react-flow__node .resource-card").count()).toBeLessThan(50);
+  expectCleanAndOffline(watch, REPORTS.xlarge);
 });
 
 test("groups collapse and expand from their header", async ({ page }) => {

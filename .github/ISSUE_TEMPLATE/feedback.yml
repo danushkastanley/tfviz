@@ -1,0 +1,36 @@
+name: Feedback
+description: Tell us how tfviz worked on your stack, good or bad.
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying tfviz. Short answers are fine. **Don't paste real plans, state or identifiers.**
+  - type: textarea
+    id: used
+    attributes:
+      label: What did you run it on?
+      description: Rough size and shape, for example "about 300 resources, EKS, RDS and MSK, Terraform 1.16, in GitHub Actions".
+    validations:
+      required: true
+  - type: dropdown
+    id: helped
+    attributes:
+      label: Did the report help you understand the change faster?
+      options: ["Yes", "Somewhat", "No"]
+    validations:
+      required: true
+  - type: textarea
+    id: confusing
+    attributes:
+      label: What was confusing, wrong or missing?
+  - type: textarea
+    id: resources
+    attributes:
+      label: Resource types you wanted covered
+      description: For example `aws_eks_node_group`, `aws_cloudfront_distribution`.
+  - type: dropdown
+    id: again
+    attributes:
+      label: Would you run it again on another stack?
+      options: ["Yes", "Maybe", "No"]

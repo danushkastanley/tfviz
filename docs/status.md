@@ -31,13 +31,17 @@ Since M4: official AWS icons through a user-supplied pack (`--icons`, [ADR 0002]
 | S3 tests: profiles, SSO, workload role, failures, versions, KMS | Partly | Local server and isolated environment cover the request, versions, errors, expired SSO and missing credentials. **A real bucket with an SSO profile and a CI workload role is still to do** |
 | Downloaded HTML works from `file://` offline in Chrome, Firefox and Safari | Partly | Tested in Playwright's Chromium, Firefox and WebKit builds. **Branded browsers on separate devices are still to do** |
 | No telemetry or remote requests; reduced motion and keyboard paths work | Done | Request logging in e2e; accessibility tests |
-| A Jenkins run archives only the report, and it works after the CLI exits | **To do** | The pipeline is documented ([ci.md](ci.md)); not yet run on a Jenkins controller |
+| A Jenkins run archives only the report, and it works after the CLI exits | Done on a local controller | [`scripts/verify/jenkins/run.sh`](../scripts/verify/jenkins/run.sh) runs the ci.md step on a throwaway Jenkins LTS controller. Only the report is archived, the canary scan is clean, and the downloaded report works offline after the controller stops. A declarative pipeline on a real controller is still worth a run |
 | Bundled licences recorded; releases have checksums | Done | Generated notices with licence allowlists; draft release with checksums, SBOMs and provenance |
+
+## Performance (plan §19)
+
+Budgets are enforced in tests. Go parsing and projection for 500 resources must take under 2 s (`internal/report/build/perf_test.go`). First useful view in the browser must take under 3 s for 500 resources and under 6 s for 2,000 resources (`web/e2e/report.spec.ts`). On 29 Nov 2026, after the canvas restyle (#27), headless Chromium measured 188 ms for 500 resources and 435 ms for 2,000; both reports open with groups collapsed. Firefox and WebKit run the same tests in CI.
 
 ## Needs a maintainer or external people
 
 - Publishing the first release (push a tag, review the draft, publish).
-- S3 verification against a real test bucket, with SSO and a CI workload role.
-- A Jenkins run, and branded-browser checks on real devices.
+- S3 verification against a real test bucket, with SSO and a CI workload role ([releasing.md](releasing.md), [`scripts/verify/s3`](../scripts/verify/s3/main.tf)).
+- Branded-browser checks on real devices ([releasing.md](releasing.md)).
 - M4 exit: three external engineers complete the workflows without help.
 - Deciding when to add Azure and GCP (deferred beyond v1 in the plan).

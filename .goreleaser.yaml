@@ -44,6 +44,14 @@ release:
   draft: true
   replace_existing_draft: true
   prerelease: auto
+  footer: |
+    ## Install and verify
+
+    Download the archive for your platform, then check it against the checksum file and its build provenance: see [docs/install.md](https://github.com/danushkastanley/tfviz/blob/{{ .Tag }}/docs/install.md).
+
+    ## Feedback
+
+    tfviz is early, and feedback decides what comes next. [Tell us how it worked on your stack](https://github.com/danushkastanley/tfviz/issues/new?template=feedback.yml) or [report a bug](https://github.com/danushkastanley/tfviz/issues/new?template=bug_report.yml). Please never paste real plans, state or identifiers. Report security issues privately through [security advisories](https://github.com/danushkastanley/tfviz/security/advisories/new).
 
 changelog:
   # Commit subjects in history order, without hashes or author emails.

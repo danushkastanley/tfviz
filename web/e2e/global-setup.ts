@@ -23,6 +23,7 @@ export default function globalSetup() {
   for (const [html, doc, extra] of [
     [REPORTS.hostile, hostilePlan(), ["--title", HOSTILE_TEXT]],
     [REPORTS.large, largePlan(), []],
+    [REPORTS.xlarge, largePlan(2000), []],
   ] as const) {
     const json = html.replace(/\.html$/, ".plan.json");
     writeFileSync(json, JSON.stringify(doc));

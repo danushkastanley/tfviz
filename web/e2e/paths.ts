@@ -7,6 +7,7 @@ export const REPORTS = {
   sample: `${dir}sample.html`,
   hostile: `${dir}hostile.html`,
   large: `${dir}large.html`,
+  xlarge: `${dir}xlarge.html`,
   safeShare: `${dir}safe-share.html`,
   icons: `${dir}icons.html`,
   state: `${dir}state.html`,

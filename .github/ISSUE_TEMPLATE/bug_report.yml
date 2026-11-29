@@ -1,0 +1,41 @@
+name: Bug report
+description: Something rendered wrongly, crashed or behaved unexpectedly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste real plans, state, account IDs, hostnames or secrets.** Describe the resource types involved, or attach a synthetic reproduction. Screenshots made with `--safe-share` are welcome.
+  - type: input
+    id: version
+    attributes:
+      label: tfviz version
+      description: Output of `tfviz version`.
+    validations:
+      required: true
+  - type: input
+    id: producer
+    attributes:
+      label: Producer and version
+      placeholder: Terraform 1.16.2 / OpenTofu 1.13.0
+    validations:
+      required: true
+  - type: dropdown
+    id: command
+    attributes:
+      label: Command
+      options: [plan, state, explore, other]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: Firefox 147 on macOS 26
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the resource types involved (for example `aws_msk_cluster`) and any warnings tfviz printed.
+    validations:
+      required: true
