@@ -2,14 +2,13 @@
    unless the viewer chooses a theme explicitly (data-theme on <html>).
 
    The scale is deliberately small: one type ramp, a 4px spacing grid and
-   three radii, so cards, rows, panels and the toolbar all line up. */
+   a short radius scale, so cards, rows, panels and the toolbar all line up. */
 :root {
   color-scheme: light;
 
-  /* Typography. Inter where it is installed, otherwise the platform UI face.
-     Reports embed no fonts (CSP font-src 'none'). */
-  --font-sans: "Inter", "Inter Variable", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  /* Typography. One sans-serif stack everywhere, including addresses and
+     types: the platform UI face. Reports embed no fonts (CSP font-src 'none'). */
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
   --text-2xs: 10px;
   --text-xs: 11px;
   --text-sm: 12px;
