@@ -44,6 +44,10 @@ func TestReadsTerraformAndOpenTofuPlans(t *testing.T) {
 	if tf.Complete == nil || !*tf.Complete || tf.Timestamp == nil {
 		t.Fatal("Terraform reports completeness and a timestamp")
 	}
+	newer := mustRead(t, "terraform-1.17/plan.json", KindPlan)
+	if newer.ProducerVersion != "1.17.2" || newer.FormatVersion != "1.2" || len(newer.Resources) != 39 || len(newer.Notices) != 0 {
+		t.Fatalf("Terraform 1.17: version %s, format %s, %d resources, notices %v", newer.ProducerVersion, newer.FormatVersion, len(newer.Resources), newer.Notices)
+	}
 	tofu := mustRead(t, "opentofu-1.13/plan.json", KindPlan)
 	if tofu.Producer != ProducerOpenTofu || tofu.Complete != nil {
 		t.Fatalf("OpenTofu omits completeness; got %+v", tofu.Complete)

@@ -25,6 +25,10 @@ func classify(r input.Resource, adapter aws.Adapter, plan bool) model.Change {
 		change.ReplaceOrder = model.ReplaceDeleteFirst
 	case "create,delete":
 		change.ReplaceOrder = model.ReplaceCreateFirst
+	case "forget,create", "create,forget":
+		// The old object leaves state but is not destroyed, so there is no
+		// destroy order to report.
+		change.Annotations = append(change.Annotations, model.AnnotationForgotten)
 	}
 	if change.Action == model.ActionReplace {
 		change.ReplaceFields, change.ReplaceFieldsOmitted = replaceFields(r.ReplacePaths, adapter)
@@ -35,6 +39,12 @@ func classify(r input.Resource, adapter aws.Adapter, plan bool) model.Change {
 	if r.PreviousAddress != "" && r.PreviousAddress != r.Address {
 		change.Annotations = append(change.Annotations, model.AnnotationMoved)
 		change.PreviousAddress = r.PreviousAddress
+	}
+	switch r.Drift {
+	case "delete":
+		change.Annotations = append(change.Annotations, model.AnnotationDriftDeleted)
+	case "update":
+		change.Annotations = append(change.Annotations, model.AnnotationDriftChanged)
 	}
 	return change
 }
@@ -49,7 +59,7 @@ func actionOf(actions []string) model.Action {
 		return model.ActionUpdate
 	case "delete":
 		return model.ActionDelete
-	case "delete,create", "create,delete":
+	case "delete,create", "create,delete", "forget,create", "create,forget":
 		return model.ActionReplace
 	case "read":
 		return model.ActionRead

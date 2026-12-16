@@ -19,6 +19,10 @@ func label(n *Node) string {
 			return clipLabel(s)
 		}
 	}
+	if n.Utility {
+		// Helpers have no display name; the type is shown beside the label.
+		return clipLabel(n.Resource.Name + instanceKey(n.Resource))
+	}
 	if !n.Supported {
 		return clipLabel(n.Resource.Address)
 	}

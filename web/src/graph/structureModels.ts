@@ -88,7 +88,8 @@ function edge(rel: Relationship, source: string, target: string): CanvasModelEdg
 
 function addGroups(model: OpenModel, groups: readonly Group[], groupById: ReadonlyMap<string, Group>) {
   for (const group of groups) {
-    if (group.kind === "unplaced" && !model.members.has(group.id)) continue;
+    // These groups exist only to hold cards, so they go when a view empties them.
+    if ((group.kind === "unplaced" || group.kind === "supporting") && !model.members.has(group.id)) continue;
     model.items.set(group.id, { kind: "group", group });
     push(model.childGroups, group.parent && groupById.has(group.parent) ? group.parent : "", group.id);
   }

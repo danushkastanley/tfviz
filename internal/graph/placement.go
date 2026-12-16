@@ -143,6 +143,9 @@ func (p *placer) subnetParent(n *Node) string {
 // subnet when it lives in exactly one, in the VPC of its subnets or vpc_id,
 // with regional services, or apart when placement cannot be established.
 func (p *placer) home(n *Node) string {
+	if n.Utility {
+		return p.ensure(container{key: "supporting", kind: model.GroupSupporting, label: "Supporting resources", placement: model.PlacementKnown})
+	}
 	if !n.Supported {
 		return p.unplaced()
 	}
@@ -266,7 +269,7 @@ func (p *placer) emit() ([]model.Group, map[string]string) {
 	for k := range p.containers {
 		keys = append(keys, k)
 	}
-	rank := map[model.GroupKind]int{model.GroupAccount: 0, model.GroupRegion: 1, model.GroupVPC: 2, model.GroupSubnet: 3, model.GroupRegionalServices: 4, model.GroupUnplaced: 5}
+	rank := map[model.GroupKind]int{model.GroupAccount: 0, model.GroupRegion: 1, model.GroupVPC: 2, model.GroupSubnet: 3, model.GroupRegionalServices: 4, model.GroupSupporting: 5, model.GroupUnplaced: 6}
 	sortKey := func(c *container) string {
 		if c.resource != nil {
 			return fmt.Sprintf("%06d", nodeIndex(c.resource))

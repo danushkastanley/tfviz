@@ -1,7 +1,7 @@
 import type { Report } from "./schema.gen";
 
 export const REPORT_ELEMENT_ID = "tfviz-report";
-const SUPPORTED_SCHEMA = "1.0";
+const SUPPORTED_SCHEMA = "1.1";
 
 export type LoadResult = { ok: true; report: Report } | { ok: false; message: string };
 

@@ -32,7 +32,7 @@ Or directly from a version-4 state file (Terraform 0.12 and later, and OpenTofu)
 tfviz state --input terraform.tfstate --output state-report.html
 ```
 
-Both routes produce the same report. Root module outputs are never read or shown.
+Both routes produce the same report. Root module output values are never read or shown. A plan report lists which outputs change, by name and action only.
 
 Or straight from S3 (see [s3.md](s3.md)):
 
@@ -74,7 +74,7 @@ The explorer is built so that only you, through the printed link, can use it:
 | `--offline` | plan, state | Refuse any input that would need network access (`s3://`). |
 | `--icons <folder>` | plan, state, explore | Show official AWS service icons from a pack you downloaded. See [icons.md](icons.md). Without it, reports use tfviz's own symbols. |
 | `--aws-profile`, `--aws-region`, `--s3-version`, `--expected-bucket-owner` | state | Credentials and object selection for `s3://` inputs. See [s3.md](s3.md). |
-| `--strict` | plan, state | Fail if anything cannot be fully interpreted: unsupported resource types, unrecognised actions, a plan the producer reported as incomplete, skipped deposed objects, or a newer JSON format. No report is written. |
+| `--strict` | plan, state | Fail if anything cannot be fully interpreted or shown: unsupported resource types, unrecognised actions, a plan the producer reported as incomplete, skipped deposed objects, a newer JSON format, a plan section tfviz does not read, provider actions, or deferred changes. [Helper providers](support.md#helper-providers) such as `random` and `null` are accepted. No report is written. |
 
 `tfviz version` prints the version.
 

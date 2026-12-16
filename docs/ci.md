@@ -91,7 +91,7 @@ Replace `terraform` with `tofu`. Encrypted OpenTofu plans need your encryption c
 
 ## Failing the pipeline on gaps
 
-A plan that changes infrastructure is a success (exit code 0). Add `--strict` to fail when anything cannot be fully interpreted, for example an unsupported resource type or a plan the producer reported as incomplete.
+A plan that changes infrastructure is a success (exit code 0). Add `--strict` to fail when anything cannot be fully interpreted, for example an unsupported resource type or a plan the producer reported as incomplete. Helper resources such as `random_password`, `null_resource` and `terraform_data` do not fail it. The full list is under `--strict` in [cli.md](cli.md#options).
 
 | Exit code | Meaning |
 | --- | --- |

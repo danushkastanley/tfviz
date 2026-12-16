@@ -44,6 +44,10 @@ function freshness(report: Report): string {
   return `${noun} from ${when}`;
 }
 
+function failingChecks(report: Report): number {
+  return (report.plan?.checks.fail ?? 0) + (report.plan?.checks.error ?? 0);
+}
+
 export function Header({ report, view, onViewChange, structure, onStructureChange, theme, onThemeChange, explore }: Props) {
   return (
     <header className="app-header">
@@ -66,6 +70,12 @@ export function Header({ report, view, onViewChange, structure, onStructureChang
               </li>
             );
           })}
+          {(report.plan?.drifted ?? 0) > 0 && <li className="summary-chip">{report.plan?.drifted} drifted</li>}
+          {failingChecks(report) > 0 && (
+            <li className="summary-chip tone-delete">
+              <span aria-hidden="true">!</span> {failingChecks(report)} {failingChecks(report) === 1 ? "check" : "checks"} failing
+            </li>
+          )}
         </ul>
       )}
 

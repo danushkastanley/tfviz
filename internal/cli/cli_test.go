@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -42,6 +43,9 @@ func TestGeneratesPlanAndStateReports(t *testing.T) {
 		{"state", "opentofu-1.13/state.json"},
 		{"state", "terraform-1.16/prior.tfstate"},
 		{"state", "opentofu-1.13/prior.tfstate"},
+		{"plan", "terraform-1.17/plan.json"},
+		{"state", "terraform-1.17/state.json"},
+		{"state", "terraform-1.17/prior.tfstate"},
 	} {
 		out := filepath.Join(dir, strings.ReplaceAll(tt.input, "/", "-")+".html")
 		res := run(t, nil, tt.command, "--input", producer(tt.input), "--output", out)
@@ -153,6 +157,78 @@ func TestVersionAndHelp(t *testing.T) {
 	}
 	if res := run(t, nil, "plan", "--help"); res.code != ExitOK || !strings.Contains(res.stderr, "-strict") {
 		t.Fatalf("help: %+v", res)
+	}
+}
+
+// strictCase renders the helper plan, without the named sections, in strict
+// mode from standard input.
+func strictCase(t *testing.T, drop ...string) result {
+	t.Helper()
+	var doc map[string]json.RawMessage
+	if err := json.Unmarshal(testutil.HelperPlan(), &doc); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range drop {
+		delete(doc, key)
+	}
+	plan, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return run(t, plan, "plan", "--input", "-", "--output", filepath.Join(t.TempDir(), "r.html"), "--strict")
+}
+
+// Helper resources such as random_password and terraform_data used to fail
+// --strict as unsupported. Sections the report cannot show still fail it.
+func TestStrictAcceptsHelpersAndRejectsUnshownSections(t *testing.T) {
+	all := []string{"future_section", "action_invocations", "deferred_changes"}
+	res := strictCase(t, all...)
+	if res.code != ExitOK || !strings.Contains(res.stderr, "4 resources (1 fully supported, 3 helper)") {
+		t.Fatalf("helpers alone: exit %d: %s", res.code, res.stderr)
+	}
+	if !strings.Contains(res.stderr, "3 changed outside Terraform") {
+		t.Errorf("drift is missing from the result line: %s", res.stderr)
+	}
+	for kept, msg := range map[string]string{
+		"future_section":     "does not read yet: future_section",
+		"action_invocations": "2 provider actions",
+		"deferred_changes":   "1 change is deferred",
+	} {
+		var drop []string
+		for _, key := range all {
+			if key != kept {
+				drop = append(drop, key)
+			}
+		}
+		res := strictCase(t, drop...)
+		if res.code != ExitUnsupported || !strings.Contains(res.stderr, msg) {
+			t.Errorf("%s: exit %d: %s", kept, res.code, res.stderr)
+		}
+		testutil.AssertNoCanaries(t, kept+" output", []byte(res.stdout+res.stderr))
+	}
+}
+
+// Nothing from helper values, output values, check messages or unread
+// sections reaches the page, in either disclosure.
+func TestHelperPlanReportsCarryNoPlantedValues(t *testing.T) {
+	for _, extra := range [][]string{nil, {"--safe-share"}} {
+		out := filepath.Join(t.TempDir(), "r.html")
+		res := run(t, testutil.HelperPlan(), append([]string{"plan", "--input", "-", "--output", out}, extra...)...)
+		if res.code != ExitOK {
+			t.Fatalf("exit %d: %s", res.code, res.stderr)
+		}
+		page, _ := os.ReadFile(out)
+		testutil.AssertNoCanaries(t, "helper report", page)
+		testutil.AssertNoCanaries(t, "helper output", []byte(res.stdout+res.stderr))
+		shared := len(extra) > 0
+		for _, name := range []string{`"db_password"`, `"check.health"`, `"output.endpoint"`, "random_password.db", "helper-main"} {
+			if bytes.Contains(page, []byte(name)) == shared {
+				t.Errorf("safe-share %v: %s presence is wrong", shared, name)
+			}
+		}
+		if shared && !bytes.Contains(page, []byte(`"output_1"`)) {
+			t.Error("safe-share report lost its numbered outputs")
+		}
 	}
 }
 

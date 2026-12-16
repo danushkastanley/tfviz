@@ -57,6 +57,7 @@ func Apply(r *model.Report) *model.Report {
 		labels[res.ID] = res.Label
 		out.Resources[i] = res
 	}
+	out.Plan = scrubPlan(r.Plan)
 	out.Groups = make([]model.Group, len(r.Groups))
 	for i, g := range r.Groups {
 		g.Label = groupLabel(g, labels, p)
@@ -162,4 +163,24 @@ func joinAddress(module, mode, typ, name string) string {
 		return local
 	}
 	return module + "." + local
+}
+
+// scrubPlan replaces output names and check addresses, which are chosen by
+// the author and can identify a system, with numbered stand-ins.
+func scrubPlan(plan *model.PlanDetails) *model.PlanDetails {
+	if plan == nil {
+		return nil
+	}
+	out := *plan
+	out.Outputs = make([]model.OutputChange, len(plan.Outputs))
+	for i, o := range plan.Outputs {
+		o.Name = fmt.Sprintf("output_%d", i+1)
+		out.Outputs[i] = o
+	}
+	out.Checks.Failing = make([]model.CheckResult, len(plan.Checks.Failing))
+	for i, c := range plan.Checks.Failing {
+		c.Address = fmt.Sprintf("check_%d", i+1)
+		out.Checks.Failing[i] = c
+	}
+	return &out
 }

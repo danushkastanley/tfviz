@@ -78,6 +78,7 @@ function sizeGroup(id: string, model: CanvasModel, index: ReportIndex, size: (id
     case "regional_services":
     case "global_services":
     case "unplaced":
+    case "supporting":
       return frame(grid(leaves, model, balancedColumns(leaves.length, 2)));
     case "module":
       return frame(stack([grid(leaves, model, balancedColumns(leaves.length, 3)), row(groups.map((g) => ({ id: g, ...dims(size(g)) })), SECTION_GAP)]));

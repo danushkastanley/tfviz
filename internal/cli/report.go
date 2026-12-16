@@ -157,7 +157,8 @@ func strictProblems(r *model.Report) []string {
 	}
 	for _, w := range r.Warnings {
 		switch w.Code {
-		case model.WarningIncompletePlan, model.WarningDeposedObjectSkipped, model.WarningUnknownFormatMinor:
+		case model.WarningIncompletePlan, model.WarningDeposedObjectSkipped, model.WarningUnknownFormatMinor,
+			model.WarningUnreadPlanSection, model.WarningProviderActions, model.WarningDeferredChanges:
 			problems = append(problems, w.Message)
 		}
 	}
@@ -168,6 +169,9 @@ func strictProblems(r *model.Report) []string {
 func describe(path string, r *model.Report) string {
 	s := r.Summary
 	line := fmt.Sprintf("Wrote %s: %d resources (%d fully supported", path, r.Coverage.ResourcesTotal, r.Coverage.ResourcesSupported)
+	if r.Coverage.ResourcesUtility > 0 {
+		line += fmt.Sprintf(", %d helper", r.Coverage.ResourcesUtility)
+	}
 	if r.Coverage.ResourcesGeneric > 0 {
 		line += fmt.Sprintf(", %d with limited detail", r.Coverage.ResourcesGeneric)
 	}
@@ -179,6 +183,9 @@ func describe(path string, r *model.Report) string {
 		}
 		if s.Forget > 0 {
 			line += fmt.Sprintf(", %d removed from state", s.Forget)
+		}
+		if r.Plan != nil && r.Plan.Drifted > 0 {
+			line += fmt.Sprintf(". %d changed outside Terraform", r.Plan.Drifted)
 		}
 	}
 	if n := len(r.Unresolved); n > 0 {

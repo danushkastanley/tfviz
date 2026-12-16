@@ -126,6 +126,40 @@ func TestStaticSummaryListsEveryChange(t *testing.T) {
 	}
 }
 
+func TestStaticSummaryListsPlanNotes(t *testing.T) {
+	report := loadReport(t)
+	report.Plan = &model.PlanDetails{
+		Drifted: 2,
+		Outputs: []model.OutputChange{
+			{Name: "endpoint", Action: model.OutputUpdate},
+			{Name: "<b>token</b>", Action: model.OutputCreate, Sensitive: true},
+		},
+		OutputsOmitted: 3,
+		Checks: model.Checks{Fail: 1, Error: 1, FailingOmitted: 4, Failing: []model.CheckResult{
+			{Kind: model.CheckBlock, Address: "check.health", Status: model.CheckFail},
+			{Kind: model.CheckOutput, Address: "output.endpoint", Status: model.CheckError},
+		}},
+	}
+	page := render(t, report)
+	for _, want := range []string{
+		"<li>2 resources changed outside Terraform since the last apply</li>",
+		"<li>Output endpoint is changed</li>",
+		"<li>Output &lt;b&gt;token&lt;/b&gt; is added (sensitive)</li>",
+		"<li>3 more outputs change</li>",
+		"<li>Check check.health failed</li>",
+		"<li>Check output.endpoint could not be evaluated</li>",
+		"<li>4 more checks failed</li>",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("static summary is missing %q", want)
+		}
+	}
+	report.Plan = nil
+	if notes := summarise(report).Notes; notes != nil {
+		t.Errorf("a report without plan details has notes: %v", notes)
+	}
+}
+
 func TestNoticesAreInertAndPresent(t *testing.T) {
 	page := render(t, loadReport(t))
 	if !strings.Contains(page, `<template id="tfviz-notices"><pre>`) || !strings.Contains(page, "react-dom") {

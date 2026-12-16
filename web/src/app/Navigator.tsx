@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import type { ReportIndex } from "../report/view";
+import { toolName, type ReportIndex } from "../report/view";
 import { defaultFilter, familiesIn, filterResources, type ChangeFilter, type Family, type ResourceFilter } from "../report/filter";
-import { ACTION_ORDER, presentChange, type Action } from "../theme/changes";
+import { ACTION_ORDER, hasDrift, presentChange, type Action } from "../theme/changes";
 import { ResourceIcon } from "../icons/ResourceIcon";
 
 interface Props {
@@ -67,6 +67,7 @@ export function Navigator({ index, selectedId, onSelect }: Props) {
           <select value={filter.change} onChange={(e) => update({ change: e.target.value as ChangeFilter })}>
             {index.report.mode === "plan" && <option value="changes">Changes only</option>}
             <option value="all">All resources</option>
+            {index.report.resources.some((r) => hasDrift(r.change)) && <option value="drift">Changed outside {toolName(index.report)}</option>}
             {ACTION_ORDER.filter((a) => a !== "no_op" && index.report.resources.some((r) => r.change.action === a)).map((a) => (
               <option key={a} value={a}>
                 {presentChange(a).label}
@@ -104,6 +105,7 @@ export function Navigator({ index, selectedId, onSelect }: Props) {
                   >
                     <ResourceIcon resource={r} size={14} />
                     <span className="resource-list__label">{r.label}</span>
+                    {hasDrift(r.change) && <span className="resource-list__tag">Drift</span>}
                     <span className="resource-list__address">{r.address}</span>
                   </button>
                 </li>

@@ -18,6 +18,9 @@
 {{- if .Summary.Counts}}
 <ul>{{range .Summary.Counts}}<li>{{.Count}} {{.Label}}</li>{{end}}</ul>
 {{- end}}
+{{- if .Summary.Notes}}
+<ul>{{range .Summary.Notes}}<li>{{.}}</li>{{end}}</ul>
+{{- end}}
 {{- if .Summary.Changes}}
 <table>
 <thead><tr><th scope="col">Change</th><th scope="col">Address</th><th scope="col">Type</th></tr></thead>

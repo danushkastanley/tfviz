@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 const maxIterations = 25
@@ -29,28 +30,38 @@ func main() {
 	stack := flag.String("stack", "testdata/stacks/aws-review", "fixture stack directory")
 	out := flag.String("out", "", "output directory for producer JSON")
 	cache := flag.String("cache", ".cache", "working directory for provider caches")
+	aws := flag.String("aws", "", "AWS provider version to use in place of the stack's pin")
+	require := flag.String("require", "", "producer release the fixture set is for, such as 1.17; any other release is refused")
 	flag.Parse()
 
 	if *out == "" {
 		fmt.Fprintln(os.Stderr, "fixturegen: -out is required")
 		os.Exit(2)
 	}
-	if err := run(*tool, *stack, *out, *cache); err != nil {
+	if err := run(*tool, *stack, *out, *cache, *aws, *require); err != nil {
 		fmt.Fprintln(os.Stderr, "fixturegen:", err)
 		os.Exit(1)
 	}
 }
 
-func run(tool, stack, out, cache string) error {
+func run(tool, stack, out, cache, aws, require string) error {
 	p, err := newProducer(tool, stack, cache)
 	if err != nil {
 		return err
 	}
-	if err := p.init(); err != nil {
-		return err
-	}
 	version, err := p.version()
 	if err != nil {
+		return err
+	}
+	// A fixture directory is named after the release that wrote it, so the
+	// producer on PATH must be that release.
+	if require != "" && !strings.HasPrefix(version, require+".") {
+		return fmt.Errorf("%s on PATH is %s; this fixture set needs %s.x", tool, version, require)
+	}
+	if err := p.pinAWS(aws); err != nil {
+		return err
+	}
+	if err := p.init(); err != nil {
 		return err
 	}
 	var schemas schemaJSON

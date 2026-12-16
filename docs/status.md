@@ -10,8 +10,10 @@ This page tracks progress against [the implementation plan](implementation-plan.
 | M1: plan-to-report slice | Done | Reader, projection, AWS adapters, graph, report builder and CLI. Golden reports and canary tests |
 | M2: state exploration and interaction | Done | State JSON, raw v4 state, module view, collapsible groups, search through collapsed groups, focus with breadcrumbs, change and domain filters, keyboard list, richer MSK associations |
 | M3: S3 and AWS authentication | Done, except live verification | Exact-object GetObject through the SDK credential chain, SSO guidance and verified permissions ([s3.md](s3.md)). Tested against a local S3-compatible server |
-| M4: coverage, hardening, public alpha | Engineering done; alpha pending | Tier A and B adapters, safe-share, local explorer, fuzzing, performance, release pipeline, notices and docs |
-| M5: v1 after feedback | Not started | Depends on alpha feedback |
+| M4: coverage, hardening, public alpha | Engineering done and v0.1.0 published; exit test pending | Tier A and B adapters, safe-share, local explorer, fuzzing, performance, release pipeline, notices and docs. Three external engineers have still to complete the workflows unaided |
+| M5: v1 after feedback | Not started | Depends on feedback from v0.1.0. Next work is listed in the [enhancement plan](enhancement-plan.md) |
+
+Since v0.1.0, unreleased on `feature/first-minute`: reports open at a readable zoom on the changes; cards can be reached and selected from the keyboard; a resource can be linked to; drift, output changes and failing checks are shown; helper providers are recognised and pass `--strict`; the report schema is 1.1 ([ADR 0004](decisions/0004-report-schema-versioning.md)); Terraform 1.17 with AWS provider 6.75 is in the fixture matrix.
 
 Since M4: official AWS icons through a user-supplied pack (`--icons`, [ADR 0002](decisions/0002-user-supplied-provider-icons.md)). Relationship lines are routed around cards ([ADR 0003](decisions/0003-orthogonal-edge-routing.md)).
 
@@ -40,7 +42,8 @@ Budgets are enforced in tests. Go parsing and projection for 500 resources must 
 
 ## Needs a maintainer or external people
 
-- Publishing the first release (push a tag, review the draft, publish).
+v0.1.0 was published on 29 November 2026. Still open:
+
 - S3 verification against a real test bucket, with SSO and a CI workload role ([releasing.md](releasing.md), [`scripts/verify/s3`](../scripts/verify/s3/main.tf)).
 - Branded-browser checks on real devices ([releasing.md](releasing.md)).
 - M4 exit: three external engineers complete the workflows without help.

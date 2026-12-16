@@ -12,6 +12,7 @@ func TestReadsRawState(t *testing.T) {
 	}{
 		{"terraform-1.16/prior.tfstate", ProducerTerraform},
 		{"opentofu-1.13/prior.tfstate", ProducerOpenTofu},
+		{"terraform-1.17/prior.tfstate", ProducerTerraform},
 	} {
 		snap := mustRead(t, tt.path, KindState)
 		if snap.Producer != tt.producer || len(snap.Resources) != 35 || snap.FormatVersion != "raw-v4" {

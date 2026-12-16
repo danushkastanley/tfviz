@@ -1,10 +1,11 @@
 import type { Report, Resource } from "./schema.gen";
+import { hasDrift } from "../theme/changes";
 
 export type Action = Resource["change"]["action"];
 export type Family = Resource["family"];
 
 /** "changes" hides unchanged resources unless a search is active. */
-export type ChangeFilter = "changes" | "all" | Action;
+export type ChangeFilter = "changes" | "all" | "drift" | Action;
 
 export interface ResourceFilter {
   query: string;
@@ -26,6 +27,8 @@ export function filterResources(resources: readonly Resource[], filter: Resource
     switch (filter.change) {
       case "all":
         return true;
+      case "drift":
+        return hasDrift(r.change);
       case "changes":
         // Searching should find a resource whatever its change.
         return query !== "" || r.change.action !== "no_op";

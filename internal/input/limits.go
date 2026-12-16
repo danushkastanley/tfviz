@@ -28,29 +28,48 @@ func ReadBounded(r io.Reader) ([]byte, error) {
 	return data, nil
 }
 
-// checkDepth walks the token stream once to reject excessive nesting before
-// a full decode allocates the document.
-func checkDepth(data []byte) error {
+// maxTopLevelKeys bounds how many section names the scan remembers.
+const maxTopLevelKeys = 64
+
+// scan walks the token stream once to reject excessive nesting before a full
+// decode allocates the document. It also returns the names of the document's
+// top-level sections, so a reader can say which ones it does not read.
+func scan(data []byte) ([]string, error) {
 	dec := json.NewDecoder(bytes.NewReader(data))
+	var keys []string
 	depth := 0
+	// At depth 1 of an object, tokens alternate between a key and its value.
+	topObject, expectKey := false, false
 	for {
 		tok, err := dec.Token()
 		if errors.Is(err, io.EOF) {
-			return nil
+			return keys, nil
 		}
 		if err != nil {
-			return newError(CodeMalformed, "The input is not valid JSON.")
+			return nil, newError(CodeMalformed, "The input is not valid JSON.")
 		}
-		if d, ok := tok.(json.Delim); ok {
-			switch d {
-			case '{', '[':
-				depth++
-				if depth > MaxDepth {
-					return newError(CodeTooDeep, "The input is nested too deeply to be a Terraform or OpenTofu export.")
-				}
-			case '}', ']':
-				depth--
+		d, isDelim := tok.(json.Delim)
+		switch {
+		case isDelim && (d == '{' || d == '['):
+			depth++
+			if depth > MaxDepth {
+				return nil, newError(CodeTooDeep, "The input is nested too deeply to be a Terraform or OpenTofu export.")
 			}
+			if depth == 1 {
+				topObject, expectKey = d == '{', d == '{'
+			}
+		case isDelim:
+			depth--
+			if depth == 1 {
+				expectKey = topObject
+			}
+		case depth == 1 && expectKey:
+			if key, ok := tok.(string); ok && len(keys) < maxTopLevelKeys {
+				keys = append(keys, key)
+			}
+			expectKey = false
+		case depth == 1:
+			expectKey = topObject
 		}
 	}
 }

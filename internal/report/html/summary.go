@@ -1,6 +1,8 @@
 package html
 
 import (
+	"fmt"
+
 	"github.com/danushkastanley/tfviz/internal/report/model"
 )
 
@@ -10,7 +12,9 @@ type summaryView struct {
 	Mode    string
 	Counts  []summaryCount
 	Changes []summaryRow
-	Total   int
+	// Notes cover what a plan says beyond resource changes.
+	Notes []string
+	Total int
 }
 
 type summaryCount struct {
@@ -60,5 +64,47 @@ func summarise(report *model.Report) summaryView {
 		}
 		view.Changes = append(view.Changes, summaryRow{Change: actionLabels[r.Change.Action], Address: r.Address, Type: r.Type})
 	}
+	view.Notes = planNotes(report.Plan)
 	return view
+}
+
+var outputLabels = map[model.OutputAction]string{
+	model.OutputCreate:      "added",
+	model.OutputUpdate:      "changed",
+	model.OutputDelete:      "removed",
+	model.OutputUnsupported: "changed in a way tfviz does not recognise",
+}
+
+// planNotes lists drift, output changes and failing checks in plain text.
+func planNotes(plan *model.PlanDetails) []string {
+	if plan == nil {
+		return nil
+	}
+	var notes []string
+	if n := plan.Drifted; n == 1 {
+		notes = append(notes, "1 resource changed outside Terraform since the last apply")
+	} else if n > 1 {
+		notes = append(notes, fmt.Sprintf("%d resources changed outside Terraform since the last apply", n))
+	}
+	for _, o := range plan.Outputs {
+		note := fmt.Sprintf("Output %s is %s", o.Name, outputLabels[o.Action])
+		if o.Sensitive {
+			note += " (sensitive)"
+		}
+		notes = append(notes, note)
+	}
+	if n := plan.OutputsOmitted; n > 0 {
+		notes = append(notes, fmt.Sprintf("%d more outputs change", n))
+	}
+	for _, c := range plan.Checks.Failing {
+		verb := "failed"
+		if c.Status == model.CheckError {
+			verb = "could not be evaluated"
+		}
+		notes = append(notes, fmt.Sprintf("Check %s %s", c.Address, verb))
+	}
+	if n := plan.Checks.FailingOmitted; n > 0 {
+		notes = append(notes, fmt.Sprintf("%d more checks failed", n))
+	}
+	return notes
 }

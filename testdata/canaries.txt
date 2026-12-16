@@ -15,3 +15,10 @@ CANARY-TAG-OWNER-7f3a
 CANARY-SG-DESCRIPTION-91c2
 CANARY-ECS-ENV-63aa
 CANARY-LAMBDA-ENV-0c4d
+
+# Planted by testutil.HelperPlan: values the reader must never decode
+# (helper resource values, output values, check messages, unread sections)
+CANARY-RANDOM-RESULT-5a90
+CANARY-OUTPUT-VALUE-3e7c
+CANARY-CHECK-MESSAGE-8d21
+CANARY-UNREAD-SECTION-c6f4

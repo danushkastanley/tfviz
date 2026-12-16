@@ -66,13 +66,17 @@ func Report(snap *input.Snapshot, opts Options) *model.Report {
 		report.Resources = append(report.Resources, resource(n, g))
 		count(&report.Summary, n.Change.Action)
 		report.Coverage.ResourcesTotal++
-		if n.Supported {
+		switch {
+		case n.Supported:
 			report.Coverage.ResourcesSupported++
-		} else {
+		case n.Utility:
+			report.Coverage.ResourcesUtility++
+		default:
 			report.Coverage.ResourcesGeneric++
 		}
 	}
-	report.Warnings = warnings(snap, g)
+	report.Plan = planDetails(snap)
+	report.Warnings = append(warnings(snap, g), planWarnings(report.Plan, snap, report.Summary)...)
 	// Collections are always arrays, never null, even when empty.
 	report.Relationships = nonNil(report.Relationships)
 	report.Unresolved = nonNil(report.Unresolved)
@@ -103,9 +107,12 @@ func resource(n *graph.Node, g *graph.Graph) model.Resource {
 		Groups:   g.Placement[n.ID],
 		Metadata: []model.MetadataField{},
 	}
-	if n.Supported {
+	switch {
+	case n.Supported:
 		r.Family, r.Role, r.Support = n.Adapter.Family, n.Adapter.Role, model.SupportSupported
 		r.Metadata = projection.Project(n.Resource, n.Adapter.Fields, g.Plan)
+	case n.Utility:
+		r.Support = model.SupportUtility
 	}
 	return r
 }
@@ -168,14 +175,17 @@ func warnings(snap *input.Snapshot, g *graph.Graph) []model.Warning {
 	}
 	for _, n := range snap.Notices {
 		code := model.WarningUnknownFormatMinor
-		if n.Code == input.NoticeDeposedSkipped {
+		switch n.Code {
+		case input.NoticeDeposedSkipped:
 			code = model.WarningDeposedObjectSkipped
+		case input.NoticeUnreadSection:
+			code = model.WarningUnreadPlanSection
 		}
 		out = append(out, model.Warning{Code: code, Message: n.Message})
 	}
 	generic := map[string]int{}
 	for _, n := range g.Nodes {
-		if !n.Supported {
+		if !n.Supported && !n.Utility {
 			generic[n.Resource.Type]++
 		}
 		if n.Change.Action == model.ActionUnsupported {

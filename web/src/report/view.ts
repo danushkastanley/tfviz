@@ -18,6 +18,11 @@ export function relationshipInView(rel: Relationship, view: ViewMode): boolean {
   return true;
 }
 
+/** The producer's name as its users write it. */
+export function toolName(report: Report): string {
+  return report.producer.name === "opentofu" ? "OpenTofu" : "Terraform";
+}
+
 /** Fast lookups shared by the canvas, navigator and inspector. */
 export interface ReportIndex {
   report: Report;

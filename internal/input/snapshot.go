@@ -40,6 +40,8 @@ type Snapshot struct {
 	Regions map[string]string
 	Config  *Config
 	Notices []Notice
+	// Plan holds what a plan says beyond its resource changes; nil for state.
+	Plan *PlanExtras
 }
 
 // Resource is one resource instance and, for plans, its proposed change.
@@ -60,6 +62,9 @@ type Resource struct {
 	ReplacePaths    []string
 	Importing       bool
 	PreviousAddress string
+	// Drift is "update" or "delete" when the producer found the resource
+	// changed outside Terraform since the last apply; otherwise empty.
+	Drift string
 
 	Before    Value
 	After     Value
@@ -73,6 +78,7 @@ type NoticeCode string
 const (
 	NoticeUnknownFormatMinor NoticeCode = "unknown_format_minor"
 	NoticeDeposedSkipped     NoticeCode = "deposed_skipped"
+	NoticeUnreadSection      NoticeCode = "unread_section"
 )
 
 // Notice records something the report should disclose.

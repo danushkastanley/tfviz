@@ -34,15 +34,24 @@ var fixtures = []fixture{
 	{"terraform-1.16-platform-state", "terraform-1.16-platform/state.json", input.KindState},
 	{"opentofu-1.13-platform-plan", "opentofu-1.13-platform/plan.json", input.KindPlan},
 	{"opentofu-1.13-platform-state", "opentofu-1.13-platform/state.json", input.KindState},
+	{"terraform-1.17-plan", "terraform-1.17/plan.json", input.KindPlan},
+	{"terraform-1.17-state", "terraform-1.17/state.json", input.KindState},
+	{"terraform-1.17-platform-plan", "terraform-1.17-platform/plan.json", input.KindPlan},
+	{"terraform-1.17-platform-state", "terraform-1.17-platform/state.json", input.KindState},
 }
 
 func render(t *testing.T, f fixture) (*model.Report, []byte) {
 	t.Helper()
-	data, err := os.ReadFile(testutil.RepoPath("testdata/producer/" + f.path))
+	return renderFile(t, testutil.RepoPath("testdata/producer/"+f.path), f.kind)
+}
+
+func renderFile(t *testing.T, path string, kind input.SnapshotKind) (*model.Report, []byte) {
+	t.Helper()
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	snap, err := input.Read(data, f.kind)
+	snap, err := input.Read(data, kind)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,17 +109,21 @@ func TestReportIsDeterministic(t *testing.T) {
 	}
 }
 
-// Terraform and OpenTofu exports of the same stack must describe the same
-// infrastructure; only producer details and completeness reporting differ.
+// Exports of the same stack must describe the same infrastructure, whichever
+// producer, producer release or provider release wrote them. Only producer
+// details and completeness reporting differ.
 func TestProducersAgree(t *testing.T) {
-	for _, pair := range [][2]fixture{{fixtures[0], fixtures[2]}, {fixtures[1], fixtures[3]}, {fixtures[4], fixtures[6]}, {fixtures[5], fixtures[7]}} {
-		tf, _ := render(t, pair[0])
-		tofu, _ := render(t, pair[1])
-		for _, r := range []*model.Report{tf, tofu} {
+	for _, pair := range [][2]fixture{
+		{fixtures[0], fixtures[2]}, {fixtures[1], fixtures[3]}, {fixtures[4], fixtures[6]}, {fixtures[5], fixtures[7]},
+		{fixtures[0], fixtures[8]}, {fixtures[1], fixtures[9]}, {fixtures[4], fixtures[10]}, {fixtures[5], fixtures[11]},
+	} {
+		first, _ := render(t, pair[0])
+		second, _ := render(t, pair[1])
+		for _, r := range []*model.Report{first, second} {
 			r.Producer, r.Completeness, r.Warnings, r.Source = model.Producer{}, model.Completeness{}, nil, model.Source{}
 		}
-		a, _ := json.Marshal(tf)
-		b, _ := json.Marshal(tofu)
+		a, _ := json.Marshal(first)
+		b, _ := json.Marshal(second)
 		if !bytes.Equal(a, b) {
 			t.Errorf("%s and %s describe different infrastructure", pair[0].name, pair[1].name)
 		}
@@ -175,7 +188,7 @@ func TestEmptyCollectionsAreArrays(t *testing.T) {
 
 // Plan M2 exit criterion: equivalent state inputs produce equivalent topology.
 func TestRawStateMatchesExportedState(t *testing.T) {
-	for _, producer := range []string{"terraform-1.16", "opentofu-1.13", "terraform-1.16-platform", "opentofu-1.13-platform"} {
+	for _, producer := range []string{"terraform-1.16", "opentofu-1.13", "terraform-1.16-platform", "opentofu-1.13-platform", "terraform-1.17", "terraform-1.17-platform"} {
 		raw, _ := render(t, fixture{producer + "-raw", producer + "/prior.tfstate", input.KindState})
 		exported, _ := render(t, fixture{producer + "-state", producer + "/state.json", input.KindState})
 		for _, r := range []*model.Report{raw, exported} {

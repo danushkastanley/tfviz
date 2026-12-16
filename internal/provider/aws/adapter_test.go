@@ -44,7 +44,7 @@ func TestNoApprovedFieldIsSecretShaped(t *testing.T) {
 
 // IAM is deliberately not interpreted yet; every other fixture type is.
 func TestEveryFixtureTypeIsSupportedExceptIAM(t *testing.T) {
-	for _, path := range []string{"terraform-1.16/plan.json", "terraform-1.16-platform/plan.json"} {
+	for _, path := range []string{"terraform-1.16/plan.json", "terraform-1.16-platform/plan.json", "terraform-1.17/plan.json", "terraform-1.17-platform/plan.json"} {
 		for _, r := range read(t, path, input.KindPlan).Resources {
 			_, ok := Lookup(r.Type)
 			if ok == strings.HasPrefix(r.Type, "aws_iam_") {
@@ -67,6 +67,10 @@ func TestProjectionNeverExportsCanaries(t *testing.T) {
 		{"opentofu-1.13-platform/plan.json", input.KindPlan},
 		{"terraform-1.16-platform/state.json", input.KindState},
 		{"terraform-1.16-platform/prior.tfstate", input.KindState},
+		{"terraform-1.17/plan.json", input.KindPlan},
+		{"terraform-1.17/state.json", input.KindState},
+		{"terraform-1.17-platform/plan.json", input.KindPlan},
+		{"terraform-1.17-platform/prior.tfstate", input.KindState},
 	}
 	for _, in := range inputs {
 		snap := read(t, in.path, in.kind)

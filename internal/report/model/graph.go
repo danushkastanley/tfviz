@@ -82,7 +82,9 @@ const (
 	GroupRegionalServices GroupKind = "regional_services"
 	GroupGlobalServices   GroupKind = "global_services"
 	GroupUnplaced         GroupKind = "unplaced"
-	GroupModule           GroupKind = "module"
+	// GroupSupporting holds helper resources that have no cloud placement.
+	GroupSupporting GroupKind = "supporting"
+	GroupModule     GroupKind = "module"
 )
 
 type Placement string

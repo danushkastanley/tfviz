@@ -2,6 +2,7 @@ import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { emphasisClass, useCanvasActions, useCanvasState } from "./canvasState";
 import type { CanvasNode } from "./layout";
 import { ChangeBadge } from "./ChangeBadge";
+import { presentChange } from "../theme/changes";
 import { useReportIndex } from "../app/reportContext";
 
 const KIND_LABEL: Record<string, string> = {
@@ -13,10 +14,11 @@ const KIND_LABEL: Record<string, string> = {
   regional_services: "Regional",
   global_services: "Global",
   unplaced: "Unplaced",
+  supporting: "Supporting",
   module: "Module",
 };
 
-export function GroupNode({ data }: NodeProps<CanvasNode>) {
+export function GroupNode({ id, data }: NodeProps<CanvasNode>) {
   const state = useCanvasState();
   const actions = useCanvasActions();
   const index = useReportIndex();
@@ -51,7 +53,23 @@ export function GroupNode({ data }: NodeProps<CanvasNode>) {
             <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <span className="group-node__label">{group.label}</span>
+        {resource ? (
+          // A group that is itself a resource (a VPC or subnet) can be selected
+          // from the keyboard. The click reaches the canvas like any other.
+          <button
+            type="button"
+            className="group-node__label group-node__select nodrag"
+            aria-pressed={state.selectedId === resource.id}
+            aria-label={`${KIND_LABEL[group.kind] ?? "Group"} ${group.label}, ${presentChange(resource.change.action).label}`}
+            onFocus={(event) => {
+              if (event.currentTarget.matches(":focus-visible")) actions.reveal(id);
+            }}
+          >
+            {group.label}
+          </button>
+        ) : (
+          <span className="group-node__label">{group.label}</span>
+        )}
         {/* Subnets carry a public/private badge instead, leaving room for the name. */}
         {group.kind !== "subnet" && <span className="group-node__kind">{KIND_LABEL[group.kind] ?? group.kind}</span>}
         {group.classification && group.classification !== "unknown" && (

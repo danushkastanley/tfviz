@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Panel, useReactFlow, useViewport } from "@xyflow/react";
+import { Shortcuts } from "./Shortcuts";
 
 export type PointerMode = "select" | "hand";
 
@@ -49,6 +50,7 @@ export function CanvasToolbar({ mode, onModeChange, onFit, duration }: Props) {
       <ToolButton label="Fit diagram to screen" onClick={onFit}>
         <path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3" />
       </ToolButton>
+      <Shortcuts />
     </Panel>
   );
 }

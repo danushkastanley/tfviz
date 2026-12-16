@@ -8,6 +8,7 @@ import (
 
 	"github.com/danushkastanley/tfviz/internal/input"
 	"github.com/danushkastanley/tfviz/internal/provider/aws"
+	"github.com/danushkastanley/tfviz/internal/provider/utility"
 	"github.com/danushkastanley/tfviz/internal/report/model"
 )
 
@@ -17,8 +18,11 @@ type Node struct {
 	Resource  input.Resource
 	Adapter   aws.Adapter
 	Supported bool
-	Change    model.Change
-	Label     string
+	// Utility marks a recognised helper resource: no adapter, no placement
+	// in the cloud and no details, but not an interpretation gap.
+	Utility bool
+	Change  model.Change
+	Label   string
 }
 
 // current is the value that describes where a resource is: after the change,
@@ -49,6 +53,7 @@ func Build(snap *input.Snapshot) *Graph {
 		if r.Provider == aws.Provider {
 			n.Adapter, n.Supported = aws.Lookup(r.Type)
 		}
+		n.Utility = utility.Known(r.Provider)
 		n.Change = classify(r, n.Adapter, g.Plan)
 		n.Label = label(n)
 		g.Nodes = append(g.Nodes, n)
