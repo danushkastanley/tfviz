@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "required": ["schema_version", "mode", "disclosure", "title", "generated_at", "tool", "producer", "source", "completeness", "summary", "coverage", "resources", "relationships", "unresolved", "groups", "warnings"],
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": { "description": "Every released minor version. Minor versions only add; see docs/decisions/0004-report-schema-versioning.md.", "enum": ["1.0", "1.1"] },
     "mode": { "enum": ["plan", "state"] },
     "disclosure": { "description": "safe_share replaces identifying values with report-local pseudonyms.", "enum": ["internal", "safe_share"] },
     "title": { "type": "string", "maxLength": 200 },
@@ -24,6 +24,7 @@
     "unresolved": { "type": "array", "items": { "$ref": "#/$defs/UnresolvedReference" } },
     "groups": { "type": "array", "items": { "$ref": "#/$defs/Group" } },
     "warnings": { "type": "array", "items": { "$ref": "#/$defs/Warning" } },
+    "plan": { "$ref": "#/$defs/PlanDetails" },
     "icons": { "$ref": "#/$defs/Icons" }
   },
   "$defs": {
@@ -109,7 +110,8 @@
       "properties": {
         "resources_total": { "$ref": "#/$defs/Count" },
         "resources_supported": { "$ref": "#/$defs/Count" },
-        "resources_generic": { "$ref": "#/$defs/Count" }
+        "resources_generic": { "$ref": "#/$defs/Count" },
+        "resources_utility": { "description": "Recognised helper resources. Supported, utility and generic add up to the total.", "$ref": "#/$defs/Count" }
       }
     },
     "Count": { "type": "integer", "minimum": 0 },
@@ -127,7 +129,7 @@
         "mode": { "enum": ["managed", "data"] },
         "module": { "description": "Module instance address; empty for the root module.", "type": "string", "maxLength": 1024 },
         "provider": { "description": "Provider namespace/type, without the registry host.", "type": "string", "maxLength": 128 },
-        "support": { "description": "generic resources receive a deliberately limited card with no projected metadata.", "enum": ["supported", "generic"] },
+        "support": { "description": "generic resources receive a deliberately limited card with no projected metadata. utility resources are recognised helpers with no cloud placement and no metadata.", "enum": ["supported", "generic", "utility"] },
         "change": { "$ref": "#/$defs/Change" },
         "groups": { "$ref": "#/$defs/ResourceGroups" },
         "metadata": { "type": "array", "items": { "$ref": "#/$defs/MetadataField" } }
@@ -155,7 +157,7 @@
         "reason": { "type": "string", "maxLength": 64 },
         "replace_fields": { "description": "Approved field keys that force replacement; unapproved paths are counted, not named.", "type": "array", "items": { "type": "string", "maxLength": 128 } },
         "replace_fields_omitted": { "$ref": "#/$defs/Count" },
-        "annotations": { "type": "array", "items": { "enum": ["imported", "moved", "forgotten"] } },
+        "annotations": { "description": "forgotten: the old object of a replacement is removed from state, not destroyed. drift_changed and drift_deleted: the producer found the resource changed outside Terraform.", "type": "array", "items": { "enum": ["imported", "moved", "forgotten", "drift_changed", "drift_deleted"] } },
         "previous_address": { "type": "string", "maxLength": 1024 }
       }
     },
@@ -243,7 +245,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/Id" },
         "view": { "enum": ["architecture", "modules"] },
-        "kind": { "enum": ["account", "region", "vpc", "availability_zone", "subnet", "regional_services", "global_services", "unplaced", "module"] },
+        "kind": { "enum": ["account", "region", "vpc", "availability_zone", "subnet", "regional_services", "global_services", "unplaced", "supporting", "module"] },
         "label": { "type": "string", "maxLength": 256 },
         "parent": { "$ref": "#/$defs/Id" },
         "placement": { "description": "unresolved groups collect resources whose placement could not be established.", "enum": ["known", "unresolved"] },
@@ -256,9 +258,60 @@
       "additionalProperties": false,
       "required": ["code", "message"],
       "properties": {
-        "code": { "enum": ["unsupported_action", "unsupported_resource", "unknown_format_minor", "completeness_not_reported", "incomplete_plan", "unresolved_relationship", "deposed_object_skipped", "limit_reached"] },
+        "code": { "enum": ["unsupported_action", "unsupported_resource", "unknown_format_minor", "completeness_not_reported", "incomplete_plan", "deposed_object_skipped", "unread_plan_section", "provider_actions", "deferred_changes", "not_applyable"] },
         "message": { "type": "string", "maxLength": 512 },
         "resource": { "$ref": "#/$defs/Id" }
+      }
+    },
+    "PlanDetails": {
+      "description": "What a plan says beyond its resource changes. Output values and check error messages are never included.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["drifted", "outputs", "outputs_unchanged", "checks", "deferred", "provider_actions"],
+      "properties": {
+        "drifted": { "description": "Resources the producer found changed outside Terraform.", "$ref": "#/$defs/Count" },
+        "outputs": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/OutputChange" } },
+        "outputs_unchanged": { "$ref": "#/$defs/Count" },
+        "outputs_omitted": { "description": "Changing outputs beyond the listed ones.", "$ref": "#/$defs/Count" },
+        "checks": { "$ref": "#/$defs/Checks" },
+        "deferred": { "description": "Changes the producer put off to a later plan.", "$ref": "#/$defs/Count" },
+        "provider_actions": { "description": "Provider actions the plan will invoke. They are counted, not shown.", "$ref": "#/$defs/Count" }
+      }
+    },
+    "OutputChange": {
+      "description": "A root output that changes. Its value is never included.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "action", "sensitive"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 256 },
+        "action": { "enum": ["create", "update", "delete", "unsupported"] },
+        "sensitive": { "type": "boolean" }
+      }
+    },
+    "Checks": {
+      "description": "Results of preconditions, postconditions, validations and check blocks. unknown results are only known after apply.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pass", "fail", "error", "unknown", "failing"],
+      "properties": {
+        "pass": { "$ref": "#/$defs/Count" },
+        "fail": { "$ref": "#/$defs/Count" },
+        "error": { "$ref": "#/$defs/Count" },
+        "unknown": { "$ref": "#/$defs/Count" },
+        "failing": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/CheckResult" } },
+        "failing_omitted": { "$ref": "#/$defs/Count" }
+      }
+    },
+    "CheckResult": {
+      "description": "A check that failed or errored. The author's error message is withheld.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "address", "status"],
+      "properties": {
+        "kind": { "enum": ["resource", "output", "check", "variable", "other"] },
+        "address": { "type": "string", "maxLength": 1024 },
+        "status": { "enum": ["fail", "error"] }
       }
     }
   }

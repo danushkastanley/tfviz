@@ -2,9 +2,9 @@
 
 <!-- Generated from internal/provider/aws. Regenerate with: go test ./internal/provider/aws -update -->
 
-Supported means the type's placement, approved details and relationships are interpreted and tested against Terraform 1.16 and OpenTofu 1.13 fixtures with AWS provider 6.67. It does not mean every provider attribute is shown: tags, descriptions, policies, secret contents and similar free-form or sensitive values are withheld by design.
+Supported means the type's placement, approved details and relationships are interpreted and tested against the fixtures listed in [compatibility.md](compatibility.md). It does not mean every provider attribute is shown: tags, descriptions, policies, secret contents and similar free-form or sensitive values are withheld by design.
 
-Any other type appears with limited detail and no placement, and `--strict` treats it as a failure.
+Any other type appears with limited detail and no placement, and `--strict` treats it as a failure. [Helper providers](#helper-providers) are the exception.
 
 ## Networking
 
@@ -107,3 +107,17 @@ Any other type appears with limited detail and no placement, and `--strict` trea
 | Type | Shown as | Withheld |
 | --- | --- | --- |
 | `aws_ssm_parameter` | Resource | Value, Value, Description, Tags |
+
+## Helper providers
+
+Resources from these providers support a stack and have no place in a cloud architecture. They appear as plain cards in a "Supporting resources" group, with their address and change only. No values are shown, because helpers often hold secrets such as passwords and private keys. `--strict` accepts them.
+
+| Provider | Supplies |
+| --- | --- |
+| `builtin/terraform` | Built-in data holders and remote state lookups |
+| `hashicorp/archive` | Archive files |
+| `hashicorp/local` | Local files |
+| `hashicorp/null` | Placeholder resources and triggers |
+| `hashicorp/random` | Random values |
+| `hashicorp/time` | Time-based values |
+| `hashicorp/tls` | Keys and certificates |

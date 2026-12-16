@@ -11,6 +11,7 @@ export const REPORTS = {
   safeShare: `${dir}safe-share.html`,
   icons: `${dir}icons.html`,
   state: `${dir}state.html`,
+  helper: `${dir}helper.html`,
 } as const;
 
 export const fileUrl = (path: string) => pathToFileURL(path).href;

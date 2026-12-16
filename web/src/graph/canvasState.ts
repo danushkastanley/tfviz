@@ -29,9 +29,15 @@ export function emphasisClass(state: CanvasState, ids: readonly string[]): strin
 export interface CanvasActions {
   toggleGroup: (groupId: string) => void;
   focusGroup: (groupId: string) => void;
+  /** Brings a canvas element into view when keyboard focus reaches it. */
+  reveal: (elementId: string) => void;
 }
 
-export const CanvasActionsContext = createContext<CanvasActions>({ toggleGroup: () => undefined, focusGroup: () => undefined });
+export const CanvasActionsContext = createContext<CanvasActions>({
+  toggleGroup: () => undefined,
+  focusGroup: () => undefined,
+  reveal: () => undefined,
+});
 
 export function useCanvasActions(): CanvasActions {
   return useContext(CanvasActionsContext);

@@ -96,7 +96,7 @@
 
 .resource-list__item {
   display: grid;
-  grid-template-columns: 16px 1fr;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
   gap: 0 var(--space-2);
   align-items: center;
   width: 100%;
@@ -128,7 +128,7 @@
 }
 
 .resource-list__address {
-  grid-column: 2;
+  grid-column: 2 / -1;
   font-size: var(--text-2xs);
   color: var(--text-tertiary);
   overflow: hidden;
@@ -141,4 +141,17 @@
   padding: 0 var(--space-2);
   color: var(--text-tertiary);
   font-size: var(--text-xs);
+}
+
+/* Marks a resource the producer found changed outside the plan. */
+.resource-list__tag {
+  flex: none;
+  align-self: center;
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
+  background: var(--change-update-bg);
+  color: var(--change-update);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  line-height: 14px;
 }

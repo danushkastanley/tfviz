@@ -17,6 +17,7 @@ type planDocument struct {
 	Errored          bool                 `json:"errored"`
 	ResourceChanges  []resourceChangeJSON `json:"resource_changes"`
 	Configuration    *configurationJSON   `json:"configuration"`
+	planExtrasJSON
 }
 
 type resourceChangeJSON struct {
@@ -43,7 +44,7 @@ type changeJSON struct {
 	Importing       any      `json:"importing"`
 }
 
-func readPlan(data []byte) (*Snapshot, error) {
+func readPlan(data []byte, sections []string) (*Snapshot, error) {
 	var doc planDocument
 	if err := decode(data, &doc); err != nil {
 		return nil, err
@@ -76,6 +77,11 @@ func readPlan(data []byte) (*Snapshot, error) {
 		snap.Resources = append(snap.Resources, planResource(rc))
 	}
 	sortResources(snap.Resources)
+	snap.Plan = readPlanExtras(doc.planExtrasJSON, snap.Resources)
+	if unread := unreadSections(sections); len(unread) > 0 {
+		snap.Notices = append(snap.Notices, Notice{Code: NoticeUnreadSection,
+			Message: "This plan has sections tfviz does not read yet: " + strings.Join(unread, ", ") + "."})
+	}
 	snap.Producer = producerOf(doc.ResourceChanges)
 	if doc.Configuration != nil {
 		snap.Config = buildConfig(doc.Configuration)

@@ -1,0 +1,56 @@
+name: Fixtures
+
+# Regenerates the fixture stacks with the newest Terraform and OpenTofu
+# releases and checks that tfviz still reads them to the recorded reports.
+# A failure means a new release changed what it writes. Nothing is committed.
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fixtures
+  cancel-in-progress: true
+
+jobs:
+  latest:
+    name: Latest Terraform and OpenTofu
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      # Both producers come from their publishers' own release hosts and are
+      # checked against the published SHA-256 sums before they run.
+      - name: Install the newest Terraform and OpenTofu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin" "$RUNNER_TEMP/producers"
+          cd "$RUNNER_TEMP/producers"
+
+          version="$(gh api repos/hashicorp/terraform/releases/latest --jq .tag_name)"
+          version="${version#v}"
+          base="https://releases.hashicorp.com/terraform/${version}"
+          curl --fail --silent --show-error --location --remote-name "${base}/terraform_${version}_linux_amd64.zip"
+          curl --fail --silent --show-error --location --remote-name "${base}/terraform_${version}_SHA256SUMS"
+          sha256sum --check --ignore-missing "terraform_${version}_SHA256SUMS"
+          unzip -q -o "terraform_${version}_linux_amd64.zip" terraform -d "$bin"
+
+          gh release download --repo opentofu/opentofu --pattern 'tofu_*_linux_amd64.zip' --pattern 'tofu_*_SHA256SUMS'
+          sha256sum --check --ignore-missing tofu_*_SHA256SUMS
+          unzip -q -o tofu_*_linux_amd64.zip tofu -d "$bin"
+
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/terraform" version
+          "$bin/tofu" version
+      - run: make fixtures-latest

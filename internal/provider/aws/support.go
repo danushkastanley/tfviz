@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/danushkastanley/tfviz/internal/provider/utility"
 	"github.com/danushkastanley/tfviz/internal/report/model"
 )
 
@@ -32,8 +33,8 @@ func SupportDocument() string {
 	var b strings.Builder
 	b.WriteString("# Supported resource types\n\n")
 	b.WriteString("<!-- Generated from internal/provider/aws. Regenerate with: go test ./internal/provider/aws -update -->\n\n")
-	b.WriteString("Supported means the type's placement, approved details and relationships are interpreted and tested against Terraform 1.16 and OpenTofu 1.13 fixtures with AWS provider 6.67. It does not mean every provider attribute is shown: tags, descriptions, policies, secret contents and similar free-form or sensitive values are withheld by design.\n\n")
-	b.WriteString("Any other type appears with limited detail and no placement, and `--strict` treats it as a failure.\n")
+	b.WriteString("Supported means the type's placement, approved details and relationships are interpreted and tested against the fixtures listed in [compatibility.md](compatibility.md). It does not mean every provider attribute is shown: tags, descriptions, policies, secret contents and similar free-form or sensitive values are withheld by design.\n\n")
+	b.WriteString("Any other type appears with limited detail and no placement, and `--strict` treats it as a failure. [Helper providers](#helper-providers) are the exception.\n")
 	for _, ft := range familyTitles {
 		var types []string
 		for t, a := range registry {
@@ -57,6 +58,12 @@ func SupportDocument() string {
 			}
 			fmt.Fprintf(&b, "| `%s` | %s | %s |\n", t, shown, withheld(a))
 		}
+	}
+	b.WriteString("\n## Helper providers\n\n")
+	b.WriteString("Resources from these providers support a stack and have no place in a cloud architecture. They appear as plain cards in a \"Supporting resources\" group, with their address and change only. No values are shown, because helpers often hold secrets such as passwords and private keys. `--strict` accepts them.\n\n")
+	b.WriteString("| Provider | Supplies |\n| --- | --- |\n")
+	for _, helper := range utility.Providers() {
+		fmt.Fprintf(&b, "| `%s` | %s |\n", helper.Source, helper.Supplies)
 	}
 	return b.String()
 }

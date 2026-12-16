@@ -8,7 +8,7 @@ package model
 import "time"
 
 // SchemaVersion is the report schema version these types implement.
-const SchemaVersion = "1.0"
+const SchemaVersion = "1.1"
 
 type Mode string
 
@@ -42,7 +42,9 @@ type Report struct {
 	Unresolved    []UnresolvedReference `json:"unresolved"`
 	Groups        []Group               `json:"groups"`
 	Warnings      []Warning             `json:"warnings"`
-	Icons         *Icons                `json:"icons,omitempty"`
+	// Plan is present only in plan mode.
+	Plan  *PlanDetails `json:"plan,omitempty"`
+	Icons *Icons       `json:"icons,omitempty"`
 }
 
 // Icons come from an icon pack the user supplied with --icons. tfviz does not
@@ -123,10 +125,13 @@ type Summary struct {
 	Unsupported int `json:"unsupported"`
 }
 
+// Coverage splits resources three ways: supported, helper (utility) and
+// generic. The three add up to the total.
 type Coverage struct {
 	ResourcesTotal     int `json:"resources_total"`
 	ResourcesSupported int `json:"resources_supported"`
 	ResourcesGeneric   int `json:"resources_generic"`
+	ResourcesUtility   int `json:"resources_utility,omitempty"`
 }
 
 type WarningCode string
@@ -137,9 +142,11 @@ const (
 	WarningUnknownFormatMinor      WarningCode = "unknown_format_minor"
 	WarningCompletenessNotReported WarningCode = "completeness_not_reported"
 	WarningIncompletePlan          WarningCode = "incomplete_plan"
-	WarningUnresolvedRelationship  WarningCode = "unresolved_relationship"
 	WarningDeposedObjectSkipped    WarningCode = "deposed_object_skipped"
-	WarningLimitReached            WarningCode = "limit_reached"
+	WarningUnreadPlanSection       WarningCode = "unread_plan_section"
+	WarningProviderActions         WarningCode = "provider_actions"
+	WarningDeferredChanges         WarningCode = "deferred_changes"
+	WarningNotApplyable            WarningCode = "not_applyable"
 )
 
 type Warning struct {

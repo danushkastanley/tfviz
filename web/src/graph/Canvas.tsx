@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { Background, Panel, ReactFlow, useReactFlow, type NodeMouseHandler } from "@xyflow/react";
-import type { ReportIndex } from "../report/view";
-import type { CanvasEdge, CanvasLayout, CanvasNode } from "./layout";
+import { Background, Panel, ReactFlow, type NodeMouseHandler } from "@xyflow/react";
+import type { ReportIndex, ViewMode } from "../report/view";
+import type { CanvasLayout, CanvasNode } from "./layout";
 import { ResourceNode } from "./ResourceNode";
 import { GroupNode } from "./GroupNode";
 import { ProxyNode } from "./ProxyNode";
-import { TraceEdge } from "./TraceEdge";
-import { canvasIdsFor } from "./selection";
+import { EdgeMarkers, TraceEdge } from "./TraceEdge";
+import { Breadcrumbs } from "./Breadcrumbs";
 import { CanvasActionsContext, useCanvasState } from "./canvasState";
 import { CanvasToolbar, type PointerMode } from "./CanvasToolbar";
-import { EdgeMarkers } from "./TraceEdge";
+import { useCanvasCamera, useCanvasKeys } from "./useCanvasCamera";
+import { MIN_ZOOM } from "./viewport";
 
 const nodeTypes = { resource: ResourceNode, group: GroupNode, proxy: ProxyNode };
 const edgeTypes = { trace: TraceEdge };
@@ -23,7 +24,8 @@ export const DENSE_EDGE_LIMIT = 150;
 interface CanvasProps {
   index: ReportIndex;
   layout: CanvasLayout;
-  /** Remounts the flow (and refits) when the structure or view changes. */
+  view: ViewMode;
+  /** Remounts the flow (and frames it afresh) when the structure or view changes. */
   layoutKey: string;
   /** Changes whenever the navigator asks the canvas to bring a resource into view. */
   focusRequest: { id: string; seq: number } | undefined;
@@ -32,12 +34,13 @@ interface CanvasProps {
   onToggleGroup: (groupId: string) => void;
 }
 
-export function Canvas({ index, layout, layoutKey, focusRequest, reducedMotion, onSelect, onToggleGroup }: CanvasProps) {
-  const flow = useReactFlow<CanvasNode, CanvasEdge>();
-  const { tracedEdges } = useCanvasState();
+export function Canvas({ index, layout, view, layoutKey, focusRequest, reducedMotion, onSelect, onToggleGroup }: CanvasProps) {
+  const { selectedId, tracedEdges } = useCanvasState();
   const [focusedGroup, setFocusedGroup] = useState<string>();
   const [mode, setMode] = useState<PointerMode>("select");
   const duration = reducedMotion ? 0 : 350;
+  const camera = useCanvasCamera(index, layout, view, duration);
+  const onKeyDown = useCanvasKeys(camera);
 
   const dense = layout.edges.length > DENSE_EDGE_LIMIT;
   const edges = useMemo(
@@ -48,10 +51,7 @@ export function Canvas({ index, layout, layoutKey, focusRequest, reducedMotion, 
   useEffect(() => {
     if (!focusRequest) return;
     // Wait a frame so a path that was just expanded has been laid out.
-    const frame = requestAnimationFrame(() => {
-      const ids = canvasIdsFor(index, focusRequest.id, layout.lookup).filter((id) => flow.getNode(id));
-      if (ids.length > 0) void flow.fitView({ nodes: ids.map((id) => ({ id })), padding: 0.6, maxZoom: 1.25, duration });
-    });
+    const frame = requestAnimationFrame(() => camera.focusResource(focusRequest.id));
     return () => cancelAnimationFrame(frame);
     // Only a new focus request moves the viewport.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -62,43 +62,46 @@ export function Canvas({ index, layout, layoutKey, focusRequest, reducedMotion, 
       toggleGroup: onToggleGroup,
       focusGroup: (groupId: string) => {
         setFocusedGroup(groupId);
-        void flow.fitView({ nodes: [{ id: groupId }], padding: 0.08, duration });
+        camera.focusGroup(groupId);
       },
+      reveal: camera.reveal,
     }),
-    [onToggleGroup, flow, duration],
+    [onToggleGroup, camera],
   );
 
   const showAll = () => {
     setFocusedGroup(undefined);
-    void flow.fitView({ padding: 0.05, duration });
+    camera.showAll();
   };
 
   const handleNodeClick: NodeMouseHandler<CanvasNode> = (_, node) => {
     if (mode === "hand") return;
     const item = node.data.item;
     onSelect(item.kind === "group" ? item.group.resource : item.resource.id);
+    // A card too small to read is brought up to a readable size, in place.
+    if (item.kind !== "group" || item.collapsed) camera.makeReadable(node.id);
   };
 
   return (
     <CanvasActionsContext.Provider value={actions}>
-      {/* Remounting per layout key lets React Flow fit the new layout once measured. */}
+      {/* Remounting per layout key frames each new layout from scratch. */}
       <ReactFlow
         key={layoutKey}
         className={mode === "hand" ? "is-hand-mode" : undefined}
-        fitView
-        fitViewOptions={{ padding: 0.05 }}
+        onInit={() => camera.open(selectedId)}
         nodes={layout.nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodeClick={handleNodeClick}
         onPaneClick={() => onSelect(undefined)}
+        onKeyDown={onKeyDown}
         nodesDraggable={false}
         nodesConnectable={false}
         edgesFocusable={false}
         nodesFocusable={false}
         zoomOnDoubleClick={false}
-        minZoom={0.05}
+        minZoom={MIN_ZOOM}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
         aria-label="Infrastructure diagram"
@@ -114,25 +117,5 @@ export function Canvas({ index, layout, layoutKey, focusRequest, reducedMotion, 
         <CanvasToolbar mode={mode} onModeChange={setMode} onFit={showAll} duration={duration} />
       </ReactFlow>
     </CanvasActionsContext.Provider>
-  );
-}
-
-function Breadcrumbs({ index, groupId, onShowAll }: { index: ReportIndex; groupId: string; onShowAll: () => void }) {
-  const groups = new Map(index.report.groups.map((g) => [g.id, g]));
-  const path: string[] = [];
-  for (let g = groups.get(groupId); g; g = g.parent ? groups.get(g.parent) : undefined) path.unshift(g.label);
-  return (
-    <Panel position="top-center" className="canvas-breadcrumbs">
-      <nav aria-label="Focused group">
-        <ol>
-          {path.map((label, i) => (
-            <li key={`${i}-${label}`}>{label}</li>
-          ))}
-        </ol>
-        <button type="button" className="link-button" onClick={onShowAll}>
-          Show whole diagram
-        </button>
-      </nav>
-    </Panel>
   );
 }

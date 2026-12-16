@@ -1,27 +1,23 @@
 import { useState } from "react";
 import type { Resource } from "../report/schema.gen";
-import type { ReportIndex } from "../report/view";
+import { toolName, type ReportIndex } from "../report/view";
 import { ResourceIcon } from "../icons/ResourceIcon";
 import { ChangeBadge } from "../graph/ChangeBadge";
-import { describeReplaceOrder } from "../theme/changes";
+import { ChangeNotes } from "./ChangeNotes";
 import { MetadataTable } from "./MetadataTable";
+import { Overview } from "./Overview";
 import { RelationshipList } from "./RelationshipList";
 
 interface Props {
   index: ReportIndex;
   resource: Resource | undefined;
+  /** Whether the page address is worth copying as a link to the resource. */
+  linkable: boolean;
   onSelect: (id: string) => void;
 }
 
-export function Inspector({ index, resource, onSelect }: Props) {
-  if (!resource) {
-    return (
-      <aside className="inspector" aria-label="Inspector">
-        <p className="inspector-empty inspector-placeholder">Select a resource to see its details, changes and relationships.</p>
-      </aside>
-    );
-  }
-  const order = describeReplaceOrder(resource.change.replace_order);
+export function Inspector({ index, resource, linkable, onSelect }: Props) {
+  if (!resource) return <Overview report={index.report} />;
   return (
     <aside className="inspector" aria-label={`Inspector: ${resource.label}`}>
       <header className="inspector-header">
@@ -39,15 +35,7 @@ export function Inspector({ index, resource, onSelect }: Props) {
 
       <div className="inspector-change">
         <ChangeBadge action={resource.change.action} />
-        {order && <p>{order}</p>}
-        {resource.change.replace_fields && resource.change.replace_fields.length > 0 && (
-          <p>
-            Replacement forced by <code>{resource.change.replace_fields.join(", ")}</code>.
-          </p>
-        )}
-        {resource.support === "generic" && (
-          <p className="inspector-note">This resource type is not supported yet, so tfviz shows limited detail and no placement.</p>
-        )}
+        <ChangeNotes resource={resource} tool={toolName(index.report)} />
       </div>
 
       <section aria-labelledby="inspector-identity">
@@ -57,9 +45,10 @@ export function Inspector({ index, resource, onSelect }: Props) {
           <CopyRow label="Module" value={resource.module || "Root module"} />
           <CopyRow label="Provider" value={resource.provider} />
         </dl>
+        {linkable && <CopyLink />}
       </section>
 
-      <MetadataTable fields={resource.metadata} />
+      {resource.support !== "utility" && <MetadataTable fields={resource.metadata} />}
 
       <section aria-labelledby="inspector-relationships">
         <h3 id="inspector-relationships">Relationships</h3>
@@ -91,5 +80,27 @@ function CopyRow({ label, value }: { label: string; value: string }) {
         </button>
       </dd>
     </div>
+  );
+}
+
+/**
+ * Copies the page address, which names this resource by its ID in the
+ * report. The link works for anyone who has the same report file.
+ */
+function CopyLink() {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard?.writeText(window.location.href).then(
+      () => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      },
+      () => setCopied(false),
+    );
+  };
+  return (
+    <button type="button" className="link-button inspector-link" onClick={copy}>
+      {copied ? "Link copied" : "Copy link to this resource"}
+    </button>
   );
 }

@@ -24,6 +24,19 @@ describe("filterResources", () => {
     expect(streaming.length).toBeGreaterThan(0);
   });
 
+  it("lists only resources that changed outside the tool", () => {
+    const [first, second, ...rest] = resources;
+    if (!first || !second) throw new Error("sample too small");
+    const drifted = [
+      { ...first, change: { ...first.change, annotations: ["drift_changed" as const] } },
+      { ...second, change: { ...second.change, annotations: ["moved" as const, "drift_deleted" as const] } },
+      ...rest,
+    ];
+    const shown = filterResources(drifted, { ...DEFAULT_FILTER, change: "drift" });
+    expect(shown.map((r) => r.id)).toEqual([first.id, second.id]);
+    expect(filterResources(resources, { ...DEFAULT_FILTER, change: "drift" })).toHaveLength(0);
+  });
+
   it("opens state on every resource, because state has no changes", () => {
     const state = resources.map((r) => ({ ...r, change: { ...r.change, action: "no_op" as const } }));
     expect(filterResources(state, defaultFilter("state"))).toHaveLength(state.length);

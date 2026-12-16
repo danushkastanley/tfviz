@@ -17,6 +17,8 @@ export interface CanvasLayout {
   nodes: CanvasNode[];
   edges: CanvasEdge[];
   lookup: CanvasLookup;
+  /** Where each element sits on the canvas, in canvas coordinates. */
+  rects: ReadonlyMap<string, Rect>;
   /** Milliseconds spent computing the layout, for the performance budget. */
   layoutMs: number;
 }
@@ -66,7 +68,7 @@ export function layoutCanvas(
     });
   }
   const lookup = { groupOfResource: model.groupOfResource, representative: model.representative };
-  return { nodes, edges, lookup, layoutMs: performance.now() - started };
+  return { nodes, edges, lookup, rects: absolute, layoutMs: performance.now() - started };
 }
 
 function toNode(p: Placed, item: CanvasItem): CanvasNode {

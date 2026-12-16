@@ -1,0 +1,4 @@
+producer=terraform
+producer_version=1.17.2
+provider=hashicorp/aws
+provider_version=6.75.0

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "mode": "state",
   "disclosure": "internal",
   "title": "Recorded infrastructure state",

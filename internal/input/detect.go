@@ -9,7 +9,8 @@ import (
 // Read parses a plan or state JSON export. want is the kind the caller
 // expects; a document of the other kind is rejected with guidance.
 func Read(data []byte, want SnapshotKind) (*Snapshot, error) {
-	if err := checkDepth(data); err != nil {
+	sections, err := scan(data)
+	if err != nil {
 		if isStreamingUI(data) {
 			return nil, streamingUIError()
 		}
@@ -52,7 +53,7 @@ func Read(data []byte, want SnapshotKind) (*Snapshot, error) {
 	case !isPlan && want == KindPlan:
 		return nil, newError(CodeWrongKind, "The input is a state export, not a plan. Use `tfviz state` for state.")
 	case isPlan:
-		return readPlan(data)
+		return readPlan(data, sections)
 	default:
 		return readState(data)
 	}

@@ -40,6 +40,9 @@ const (
 	// SupportGeneric resources get a deliberately limited card with no metadata.
 	SupportSupported Support = "supported"
 	SupportGeneric   Support = "generic"
+	// SupportUtility marks a recognised helper resource (random, null, time
+	// and similar). It has no cloud placement and no metadata by design.
+	SupportUtility Support = "utility"
 )
 
 type Resource struct {
@@ -89,9 +92,15 @@ const (
 type Annotation string
 
 const (
-	AnnotationImported  Annotation = "imported"
-	AnnotationMoved     Annotation = "moved"
+	AnnotationImported Annotation = "imported"
+	AnnotationMoved    Annotation = "moved"
+	// AnnotationForgotten marks a replacement whose old object is removed
+	// from state and left in place, not destroyed.
 	AnnotationForgotten Annotation = "forgotten"
+	// The drift annotations record what the producer found had changed
+	// outside Terraform since the last apply.
+	AnnotationDriftChanged Annotation = "drift_changed"
+	AnnotationDriftDeleted Annotation = "drift_deleted"
 )
 
 type Change struct {

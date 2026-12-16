@@ -41,6 +41,7 @@ export function Footer({ report, reducedMotion, onReducedMotionChange }: Props) 
       </ul>
       <p className="coverage">
         {coverage.resources_supported} of {coverage.resources_total} resources fully supported
+        {(coverage.resources_utility ?? 0) > 0 && ` · ${coverage.resources_utility} helper ${coverage.resources_utility === 1 ? "resource" : "resources"}`}
         {coverage.resources_generic > 0 && ` · ${coverage.resources_generic} shown with limited detail`}
         {report.unresolved.length > 0 && ` · ${report.unresolved.length} unresolved reference${report.unresolved.length === 1 ? "" : "s"}`}
         {completeness && ` · ${completeness}`}

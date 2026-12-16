@@ -1,0 +1,55 @@
+{
+ "format_version": "1.2", "terraform_version": "1.17.2", "complete": true, "applyable": true,
+ "future_section": {"note": "CANARY-UNREAD-SECTION-c6f4"},
+ "resource_changes": [
+  {"address": "aws_vpc.main", "mode": "managed", "type": "aws_vpc", "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {"actions": ["update"],
+    "before": {"id": "vpc-0aa1", "arn": "arn:aws:ec2:eu-west-1:111122223333:vpc/vpc-0aa1", "cidr_block": "10.60.0.0/16", "tags": {"Name": "helper-main"}},
+    "after": {"id": "vpc-0aa1", "arn": "arn:aws:ec2:eu-west-1:111122223333:vpc/vpc-0aa1", "cidr_block": "10.60.0.0/16", "tags": {"Name": "helper-main-2"}},
+    "after_unknown": {}, "before_sensitive": {}, "after_sensitive": {}}},
+  {"address": "random_password.db", "mode": "managed", "type": "random_password", "name": "db",
+   "provider_name": "registry.opentofu.org/hashicorp/random",
+   "change": {"actions": ["create"], "before": null,
+    "after": {"length": 24, "result": "CANARY-RANDOM-RESULT-5a90", "keepers": {"owner": "CANARY-RANDOM-RESULT-5a90-keeper"}},
+    "after_unknown": {}, "before_sensitive": false, "after_sensitive": {"result": true}}},
+  {"address": "terraform_data.release", "mode": "managed", "type": "terraform_data", "name": "release",
+   "provider_name": "terraform.io/builtin/terraform",
+   "change": {"actions": ["forget", "create"], "action_reason": "replace_because_cannot_update",
+    "before": {"id": "a", "input": "CANARY-RANDOM-RESULT-5a90-old"}, "after": {"input": "CANARY-RANDOM-RESULT-5a90-new"},
+    "after_unknown": {"id": true}, "before_sensitive": {}, "after_sensitive": {}}},
+  {"address": "null_resource.legacy[0]", "mode": "managed", "type": "null_resource", "name": "legacy", "index": 0,
+   "provider_name": "registry.terraform.io/hashicorp/null",
+   "change": {"actions": ["delete"], "before": {"id": "1", "triggers": {"token": "CANARY-RANDOM-RESULT-5a90-trigger"}}, "after": null,
+    "after_unknown": {}, "before_sensitive": {}, "after_sensitive": false}}
+ ],
+ "resource_drift": [
+  {"address": "aws_vpc.main", "mode": "managed", "type": "aws_vpc", "name": "main",
+   "change": {"actions": ["update"], "before": {"tags": {}}, "after": {"tags": {"Owner": "CANARY-OUTPUT-VALUE-3e7c-drift"}}}},
+  {"address": "null_resource.legacy[0]", "mode": "managed", "type": "null_resource", "name": "legacy",
+   "change": {"actions": ["delete"], "before": {"id": "1"}, "after": null}},
+  {"address": "aws_s3_bucket.gone", "mode": "managed", "type": "aws_s3_bucket", "name": "gone",
+   "change": {"actions": ["delete"], "before": {"bucket": "CANARY-OUTPUT-VALUE-3e7c-bucket"}, "after": null}}
+ ],
+ "output_changes": {
+  "db_password": {"actions": ["create"], "before": null, "after": "CANARY-OUTPUT-VALUE-3e7c", "after_unknown": false, "before_sensitive": false, "after_sensitive": true},
+  "endpoint": {"actions": ["update"], "before": "CANARY-OUTPUT-VALUE-3e7c-old", "after": "CANARY-OUTPUT-VALUE-3e7c-new", "after_unknown": false, "before_sensitive": false, "after_sensitive": false},
+  "retired": {"actions": ["delete"], "before": {"nested": ["CANARY-OUTPUT-VALUE-3e7c-list"]}, "after": null, "after_unknown": false, "before_sensitive": {"nested": [true]}, "after_sensitive": false},
+  "vpc_id": {"actions": ["no-op"], "before": "vpc-0aa1", "after": "vpc-0aa1", "after_unknown": false, "before_sensitive": false, "after_sensitive": false}
+ },
+ "checks": [
+  {"address": {"kind": "check", "name": "health", "to_display": "check.health"}, "status": "fail",
+   "instances": [{"address": {"to_display": "check.health"}, "status": "fail", "problems": [{"message": "CANARY-CHECK-MESSAGE-8d21"}]}]},
+  {"address": {"kind": "output_value", "name": "endpoint", "to_display": "output.endpoint"}, "status": "error",
+   "instances": [{"address": {"to_display": "output.endpoint"}, "status": "error", "problems": [{"message": "CANARY-CHECK-MESSAGE-8d21-b"}]}]},
+  {"address": {"kind": "resource", "mode": "managed", "type": "aws_vpc", "name": "main", "to_display": "aws_vpc.main"}, "status": "pass"},
+  {"address": {"kind": "var", "name": "phase", "to_display": "var.phase"}, "status": "unknown"}
+ ],
+ "deferred_changes": [
+  {"reason": "provider_config_unknown", "resource_change": {"address": "aws_instance.later", "change": {"actions": ["create"], "after": {"user_data": "CANARY-OUTPUT-VALUE-3e7c-deferred"}}}}
+ ],
+ "action_invocations": [
+  {"address": "action.aws_lambda_invoke.warm", "type": "aws_lambda_invoke", "name": "warm", "config_values": {"payload": "CANARY-OUTPUT-VALUE-3e7c-action"}},
+  {"address": "action.aws_lambda_invoke.purge", "type": "aws_lambda_invoke", "name": "purge"}
+ ]
+}

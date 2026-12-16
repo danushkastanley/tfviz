@@ -62,6 +62,16 @@ func newProducer(tool, stack, cache string) (*producer, error) {
 	return p, os.CopyFS(p.stack, os.DirFS(stack))
 }
 
+// pinAWS replaces the stack's AWS provider pin in the private copy. An override
+// file is merged over the stack's own required_providers by both producers.
+func (p *producer) pinAWS(version string) error {
+	if version == "" {
+		return nil
+	}
+	override := fmt.Sprintf("terraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = %q\n    }\n  }\n}\n", version)
+	return os.WriteFile(filepath.Join(p.stack, "fixture_override.tf"), []byte(override), 0o644)
+}
+
 // baseEnv drops ambient AWS and proxy settings so the user's real credentials
 // and profiles can never be picked up by the fixture stack.
 func (p *producer) baseEnv() []string {

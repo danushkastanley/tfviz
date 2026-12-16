@@ -68,7 +68,10 @@ export type RelationshipType =
  * Sanitised tfviz report model, version 1. Only approved, projected metadata appears here; there is deliberately no generic attribute map.
  */
 export interface Report {
-  schema_version: "1.0";
+  /**
+   * Every released minor version. Minor versions only add; see docs/decisions/0004-report-schema-versioning.md.
+   */
+  schema_version: "1.0" | "1.1";
   mode: "plan" | "state";
   /**
    * safe_share replaces identifying values with report-local pseudonyms.
@@ -91,6 +94,7 @@ export interface Report {
   unresolved: UnresolvedReference[];
   groups: Group[];
   warnings: Warning[];
+  plan?: PlanDetails;
   icons?: Icons;
 }
 /**
@@ -159,6 +163,10 @@ export interface Coverage {
   resources_total: Count;
   resources_supported: Count;
   resources_generic: Count;
+  /**
+   * Recognised helper resources. Supported, utility and generic add up to the total.
+   */
+  resources_utility?: number;
 }
 /**
  * This interface was referenced by `Report`'s JSON-Schema
@@ -187,9 +195,9 @@ export interface Resource {
    */
   provider: string;
   /**
-   * generic resources receive a deliberately limited card with no projected metadata.
+   * generic resources receive a deliberately limited card with no projected metadata. utility resources are recognised helpers with no cloud placement and no metadata.
    */
-  support: "supported" | "generic";
+  support: "supported" | "generic" | "utility";
   change: Change;
   groups: ResourceGroups;
   metadata: MetadataField[];
@@ -215,7 +223,10 @@ export interface Change {
    */
   replace_fields?: string[];
   replace_fields_omitted?: Count;
-  annotations?: ("imported" | "moved" | "forgotten")[];
+  /**
+   * forgotten: the old object of a replacement is removed from state, not destroyed. drift_changed and drift_deleted: the producer found the resource changed outside Terraform.
+   */
+  annotations?: ("imported" | "moved" | "forgotten" | "drift_changed" | "drift_deleted")[];
   previous_address?: string;
 }
 /**
@@ -295,6 +306,7 @@ export interface Group {
     | "regional_services"
     | "global_services"
     | "unplaced"
+    | "supporting"
     | "module";
   label: string;
   parent?: Id;
@@ -322,11 +334,82 @@ export interface Warning {
     | "unknown_format_minor"
     | "completeness_not_reported"
     | "incomplete_plan"
-    | "unresolved_relationship"
     | "deposed_object_skipped"
-    | "limit_reached";
+    | "unread_plan_section"
+    | "provider_actions"
+    | "deferred_changes"
+    | "not_applyable";
   message: string;
   resource?: Id;
+}
+/**
+ * What a plan says beyond its resource changes. Output values and check error messages are never included.
+ *
+ * This interface was referenced by `Report`'s JSON-Schema
+ * via the `definition` "PlanDetails".
+ */
+export interface PlanDetails {
+  /**
+   * Resources the producer found changed outside Terraform.
+   */
+  drifted: number;
+  /**
+   * @maxItems 500
+   */
+  outputs: OutputChange[];
+  outputs_unchanged: Count;
+  /**
+   * Changing outputs beyond the listed ones.
+   */
+  outputs_omitted?: number;
+  checks: Checks;
+  /**
+   * Changes the producer put off to a later plan.
+   */
+  deferred: number;
+  /**
+   * Provider actions the plan will invoke. They are counted, not shown.
+   */
+  provider_actions: number;
+}
+/**
+ * A root output that changes. Its value is never included.
+ *
+ * This interface was referenced by `Report`'s JSON-Schema
+ * via the `definition` "OutputChange".
+ */
+export interface OutputChange {
+  name: string;
+  action: "create" | "update" | "delete" | "unsupported";
+  sensitive: boolean;
+}
+/**
+ * Results of preconditions, postconditions, validations and check blocks. unknown results are only known after apply.
+ *
+ * This interface was referenced by `Report`'s JSON-Schema
+ * via the `definition` "Checks".
+ */
+export interface Checks {
+  pass: Count;
+  fail: Count;
+  error: Count;
+  unknown: Count;
+  /**
+   * @maxItems 200
+   */
+  failing: CheckResult[];
+  failing_omitted?: Count;
+}
+/**
+ * A check that failed or errored. The author's error message is withheld.
+ *
+ * This interface was referenced by `Report`'s JSON-Schema
+ * via the `definition` "CheckResult".
+ */
+export interface CheckResult {
+  kind: "resource" | "output" | "check" | "variable" | "other";
+  address: string;
+  status: "fail" | "error";
 }
 /**
  * Images from an icon pack the user supplied with --icons. tfviz does not ship provider icons.
